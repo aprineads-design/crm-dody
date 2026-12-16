@@ -15,6 +15,8 @@ interface CRMBookingAreaProps {
   onBuatSPK?: (order?: CRMOrder) => void;
 }
 
+const dateWIB = (date = new Date()) => date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+
 const INDO_DAYS = ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'];
 const INDO_MONTHS = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -34,7 +36,7 @@ const HOLIDAYS_2026: Record<string, string> = {
 export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, onBuatSPK }: CRMBookingAreaProps) {
   const prefs = usePreferences();
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(dateWIB());
   const [activeTab, setActiveTab] = useState<'today' | 'tomorrow' | '7days' | 'detail' | 'all'>('today');
   const [clockString, setClockString] = useState('');
   
@@ -55,7 +57,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
     carYear: '2021',
     licensePlate: '',
     locationAddress: prefs.address,
-    serviceDate: new Date().toISOString().split('T')[0],
+    serviceDate: dateWIB(),
     serviceTime: '09:00 WIB',
     isEmergency: false,
     notes: 'Booking dari CRM Booking Area',
@@ -227,14 +229,14 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
   }, [year, month]);
 
   // Tab filtering
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = dateWIB();
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const tomorrowStr = dateWIB(tomorrow);
 
   const sevenDaysAhead = new Date();
   sevenDaysAhead.setDate(sevenDaysAhead.getDate() + 7);
-  const sevenDaysStr = sevenDaysAhead.toISOString().split('T')[0];
+  const sevenDaysStr = dateWIB(sevenDaysAhead);
 
   const tabCounts = useMemo(() => {
     return {
@@ -267,8 +269,8 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
       if (tableStartDate && d < tableStartDate) return false;
       if (tableEndDate && d > tableEndDate) return false;
       if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        const match = (o.customerName && o.customerName.toLowerCase().includes(q)) ||
+        const q = searchQuery.trim().replace(/^#/, '').toLowerCase();
+        const match = o.spkNumber?.toLowerCase().includes(q) || (o.customerName && o.customerName.toLowerCase().includes(q)) ||
           (o.phone && o.phone.includes(q)) ||
           (o.licensePlate && o.licensePlate.toLowerCase().includes(q)) ||
           (o.carModel && o.carModel.toLowerCase().includes(q)) ||
@@ -576,7 +578,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Cari..."
+                placeholder="Cari tiket, nama, HP, plat..."
                 className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded bg-white outline-none focus:border-blue-500"
               />
             </div>
