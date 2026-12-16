@@ -277,6 +277,32 @@ export async function updateOrder(orderId: string, fields: Partial<CRMOrder>): P
   }
 }
 
+export async function deleteBooking(order: CRMOrder): Promise<void> {
+  const orderId = order.id;
+  // A converted booking shares its row with the SPK. Keep the service record intact.
+  if (order.status === 'process' || order.status === 'completed') {
+    const { data: row, error } = await supabase.from('orders').select('raw_data,updated_at')
+      .eq('id', orderId).eq('status', order.status).single();
+    if (error || !row) throw new Error('SPK tidak ditemukan atau statusnya berubah. Muat ulang halaman.');
+    const update = supabase.from('orders').update({
+      raw_data: { ...row.raw_data, removedFromBookingArea: true },
+      updated_at: new Date().toISOString(),
+    }).eq('id', orderId).eq('status', order.status);
+    const saved = await (row.updated_at == null ? update.is('updated_at', null)
+      : update.eq('updated_at', row.updated_at)).select('*').single();
+    if (saved.error || !saved.data) throw new Error('Booking berubah atau gagal dihapus. Muat ulang halaman.');
+    publishBooking(mapOrderFromRow(saved.data));
+    return;
+  }
+  if (order.status !== 'pending') throw new Error('Status booking tidak sesuai.');
+  const { data, error } = await supabase.from('orders').delete()
+    .eq('id', orderId).eq('status', 'pending').select('id').single();
+  if (error || data?.id !== orderId) {
+    throw new Error('Penghapusan belum terkonfirmasi. Muat ulang dan periksa status booking serta akses admin.');
+  }
+  saveLocalOrders(getLocalOrders().filter(o => o.id !== orderId));
+}
+
 export async function deleteOrder(orderId: string): Promise<void> {
   const {data,error} = await supabase.from('orders').delete().eq('id',orderId).select('id').single();
   if (error || !data) throw error || new Error('SPK tidak terhapus.');

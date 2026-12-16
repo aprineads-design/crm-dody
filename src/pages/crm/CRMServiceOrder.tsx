@@ -260,7 +260,7 @@ export function CRMServiceOrder({
   }
 
   return (
-    <div className="w-full min-w-0 p-4 sm:p-6 space-y-5 font-sans bg-[#f4f6fb] min-h-screen [&_button]:rounded [&_button]:cursor-pointer [&_button]:shadow-none">
+    <div className="service-orders w-full min-w-0 p-4 sm:p-6 space-y-5 font-sans bg-[#f4f6fb] min-h-screen [&_button]:rounded [&_button]:cursor-pointer [&_button]:shadow-none">
 
       {/* ─── Page Header (Clean White Card) ─── */}
       <div className="w-full">
@@ -282,7 +282,7 @@ export function CRMServiceOrder({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="order-create flex items-center gap-2.5 flex-wrap">
             {onNavigate && (
               <button
                 onClick={() => onNavigate('crm-customers')}
@@ -317,7 +317,7 @@ export function CRMServiceOrder({
       </dl>
 
       {/* ─── CRM Date Filter Control Panel ─── */}
-      <div className="bg-white rounded border border-slate-200 p-5 space-y-4">
+      <div className="order-filters bg-white rounded border border-slate-200 p-5 space-y-4">
         
         {/* Date Filter Mode Selector */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
@@ -328,7 +328,7 @@ export function CRMServiceOrder({
             </span>
 
             {/* Mode Tabs */}
-            <div className="flex items-center bg-slate-100 p-1 rounded text-xs font-bold border border-slate-200">
+            <div className="order-period flex items-center bg-slate-100 p-1 rounded text-xs font-bold border border-slate-200">
               <button
                 onClick={() => { setDateFilterMode('preset'); setDatePreset('all'); }}
                 className={`px-3 py-1.5 rounded transition-all ${
@@ -343,7 +343,7 @@ export function CRMServiceOrder({
                   dateFilterMode === 'specific' ? 'bg-white text-slate-900' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                Pilih Tanggal Tertentu
+                Pilih Tanggal<span className="hidden sm:inline"> Tertentu</span>
               </button>
               <button
                 onClick={() => setDateFilterMode('range')}
@@ -351,7 +351,7 @@ export function CRMServiceOrder({
                   dateFilterMode === 'range' ? 'bg-white text-slate-900' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                Rentang Tanggal (Dari - Sampai)
+                Rentang Tanggal<span className="hidden sm:inline"> (Dari - Sampai)</span>
               </button>
               <button
                 onClick={() => setDateFilterMode('month')}
@@ -540,14 +540,14 @@ export function CRMServiceOrder({
       {/* ─── Main Complete SPK Table (With SA, Total Biaya, Tipe Baru/Lama & Edit Aksi) ─── */}
       <div className="bg-white rounded border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs text-left">
+          <table className="order-list min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="pl-4 pr-2 py-4 w-8 whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={filtered.length > 0 && filtered.every(o=>selected.includes(o.id))}
-                    onChange={toggleAll}
+                    aria-label="Pilih semua SPK" onChange={toggleAll}
                     className="w-3.5 h-3.5 rounded accent-blue-600"
                   />
                 </th>
@@ -697,7 +697,7 @@ export function CRMServiceOrder({
 
                       {/* Actions (Edit SPK, Detail, WA, Hapus) */}
                       <td className="px-4 py-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
+                        <div className="order-actions flex items-center justify-end gap-1.5">
                           
                           {/* ✏️ EDIT SPK BUTTON (Opens SPK Wizard with existing data) */}
                           <button
@@ -735,7 +735,7 @@ export function CRMServiceOrder({
                               className="p-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
                               title="Kirim Link Buku Servis Digital via WhatsApp"
                             >
-                              <Share2 size={13} />
+                              <Share2 size={13} /><span className="sm:hidden">Buku servis</span>
                             </a>
                           )}
 
@@ -748,7 +748,7 @@ export function CRMServiceOrder({
                               className="p-1.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
                               title="Chat WhatsApp Customer"
                             >
-                              <MessageSquare size={13} />
+                              <MessageSquare size={13} /><span className="sm:hidden">WhatsApp</span>
                             </a>
                           )}
 
@@ -761,7 +761,7 @@ export function CRMServiceOrder({
                             title="Hapus Data SPK Ini"
                             className="p-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors"
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={13} /><span className="sm:hidden">Hapus SPK</span>
                           </button>
                         </div>
                       </td>

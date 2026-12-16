@@ -1,4 +1,5 @@
 import { usePreferences } from './CRMPreferences';
+import { supabase } from '../../lib/supabase';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Calendar as CalendarIcon, Clock, Plus, Search, Filter,
@@ -6,7 +7,7 @@ import {
   Download, ArrowRight, User, Wrench, MessageSquare, Edit3, Trash2
 } from 'lucide-react';
 import { CRMOrder, CustomerItem, PageType } from '../../types';
-import { addOrder, matchingCustomer, linkBookingCustomer, bookingPhone, saveVisitStatus, bookingStage } from '../../lib/firestoreService';
+import { addOrder, deleteBooking, matchingCustomer, linkBookingCustomer, bookingPhone, saveVisitStatus, bookingStage } from '../../lib/firestoreService';
 
 interface CRMBookingAreaProps {
   orders: CRMOrder[];
@@ -35,6 +36,23 @@ const HOLIDAYS_2026: Record<string, string> = {
 
 export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, onBuatSPK }: CRMBookingAreaProps) {
   const prefs = usePreferences();
+  const [readNotice, setReadNotice] = useState('');
+  useEffect(() => {
+    if (sourceOrders.length) {
+      setReadNotice('');
+      return;
+    }
+    let active = true;
+    async function checkVisibility() {
+      const { count, error } = await supabase.from('orders').select('id', { count: 'exact', head: true });
+      if (!active) return;
+      if (error) setReadNotice(`Gagal membaca reservasi dari Supabase (${error.code || 'koneksi'}). Periksa koneksi dan izin akun.`);
+      else if (count === 0) setReadNotice('Supabase tidak menampilkan reservasi untuk akun ini. Jika tiket sudah terbit, periksa akses admin di dody_private.admins.');
+      else if (count) setReadNotice('Ada reservasi di Supabase. Muat ulang halaman untuk memperbarui daftar.');
+    }
+    checkVisibility().catch(() => { if (active) setReadNotice('Koneksi ke Supabase gagal. Muat ulang halaman.'); });
+    return () => { active = false; };
+  }, [sourceOrders.length]);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(dateWIB());
   const [activeTab, setActiveTab] = useState<'today' | 'tomorrow' | '7days' | 'detail' | 'all'>('today');
@@ -66,7 +84,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
 
   const [detailId, setDetailId] = useState('');
   const [saving, setSaving] = useState('');
-  const orders = useMemo(() => sourceOrders.map(o => {
+  const orders = useMemo(() => sourceOrders.filter(o => !o.removedFromBookingArea).map(o => {
     if (o.customerId || o.status !== 'pending') return o;
     try {
       const match = matchingCustomer(o, customers);
@@ -145,16 +163,45 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
     );
   }
 
+  const [deleting, setDeleting] = useState('');
+  async function removeBooking(o: CRMOrder) {
+    if (saving) return;
+    const ticket = o.spkNumber || o.id;
+    const notice = o.status === 'pending'
+      ? 'Booking akan dihapus permanen. Data pelanggan tetap tersimpan.'
+      : 'Hanya dihapus dari Booking Area. SPK, riwayat servis, dan data pelanggan tetap tersimpan.';
+    if (!window.confirm(`Hapus booking ${ticket} atas nama ${o.customerName}?\n\n${notice}`)) return;
+    setSaving(o.id);
+    setDeleting(o.id);
+    try {
+      await deleteBooking(o);
+      showToast(`Booking ${ticket} berhasil dihapus.`);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Gagal menghapus booking. Periksa koneksi Anda.');
+    } finally {
+      setDeleting('');
+      setSaving('');
+    }
+  }
+
   function bookingActions(o: CRMOrder, inDialog = false) {
     const linked = o.customerId && byId.has(o.customerId);
     const btn = 'rounded px-3 py-2 text-[11px] font-bold transition-colors disabled:opacity-50';
     return (
-      <div className="flex items-center flex-wrap justify-end gap-1.5">
+      <div className="booking-actions flex items-center flex-wrap justify-end gap-1.5">
         {!inDialog && <button className={btn + ' bg-white border border-slate-200 hover:bg-slate-100'} onClick={() => setDetailId(o.id)}>Detail</button>}
+        {!inDialog && ['pending', 'process', 'completed'].includes(o.status) && (
+          <button type="button" disabled={!!saving} onClick={() => removeBooking(o)}
+            aria-label={`Hapus booking ${o.spkNumber || o.id}`}
+            className={btn + ' inline-flex items-center gap-1 border border-red-200 bg-white text-red-700 hover:bg-red-50'}>
+            <Trash2 size={13} aria-hidden="true" />
+            {deleting === o.id ? 'Menghapus…' : 'Hapus'}
+          </button>
+        )}
         {o.status === 'pending' && !linked && ('ambiguous' in o || o.customerId) && <span>Periksa data pelanggan</span>}
         {o.status === 'pending' && !o.customerId && !('ambiguous' in o) && (
           <button disabled={!!saving} onClick={() => addToCustomers(o)} className={btn + ' bg-blue-600 hover:bg-blue-700 text-white'}>
-            {saving === o.id ? 'Menyimpan...' : '+ Tambah ke Pelanggan'}
+            {saving === o.id && !deleting ? 'Menyimpan...' : '+ Tambah ke Pelanggan'}
           </button>
         )}
         {linked && o.status === 'pending' && (
@@ -298,7 +345,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
   };
 
   return (
-    <div className="w-full min-w-0 px-4 sm:px-6 py-5 font-sans bg-[#f4f6fb] min-h-screen space-y-5 [&_button]:rounded [&_button]:shadow-none [&_button]:cursor-pointer [&_button:disabled]:cursor-wait [&_button:focus-visible]:outline-blue-600 [&_select]:rounded [&_input]:rounded">
+    <div className="crm-booking w-full min-w-0 px-4 sm:px-6 py-5 font-sans bg-[#f4f6fb] min-h-screen space-y-5 [&_button]:rounded [&_button]:shadow-none [&_button]:cursor-pointer [&_button:disabled]:cursor-wait [&_button:focus-visible]:outline-blue-600 [&_select]:rounded [&_input]:rounded">
       {detail && (
         <dialog ref={node => { if (node && !node.open) node.showModal(); }}
           onCancel={() => setDetailId('')} aria-label="Detail booking"
@@ -339,6 +386,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
       )}
 
       {/* ─── Top Header with Live Info ─── */}
+      {readNotice && <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{readNotice}</p>}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Booking Area</h1>
@@ -448,7 +496,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
             </h2>
 
             {/* Sub-Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 mt-3 text-[11px] font-bold">
+            <div className="booking-tabs flex flex-wrap items-center gap-1.5 mt-3 text-[11px] font-bold">
               <button
                 onClick={() => setActiveTab('today')}
                 className={`px-3 py-1.5 rounded transition-all whitespace-nowrap ${activeTab === 'today' ? 'bg-blue-600 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
@@ -509,7 +557,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
                     <span className="min-w-0 line-clamp-2 text-slate-600">{o.serviceType}</span>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 items-center justify-between pt-1 border-t border-slate-200/60">
+                  <div className="booking-contact flex flex-wrap gap-2 items-center justify-between pt-1 border-t border-slate-200/60">
                     <a
                       href={`https://wa.me/${bookingPhone(o.phone).replace(/^0/, '62')}?text=Halo%20${encodeURIComponent(o.customerName)}%2C%20kami%20dari%20Dody%20Kemrenyes%20mengonfirmasi%20jadwal%20booking%20Anda.`}
                       target="_blank"
@@ -537,7 +585,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
             <h2 className="text-sm font-bold text-slate-900">Daftar reservasi</h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="booking-filters flex flex-wrap items-center gap-2">
             <select
               value={periodFilter}
               onChange={e => setPeriodFilter(e.target.value)}
@@ -592,7 +640,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
 
         {/* Full Table */}
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs text-left">
+          <table className="mobile-records booking-list min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="px-4 py-3 whitespace-nowrap">ID</th>

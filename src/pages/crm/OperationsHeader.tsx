@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function OperationsHeader({ title, icon, actions, tabs, active, select }: Props) {
-  return <header className="bg-white border-b border-slate-200 sm:sticky sm:top-0 z-20">
+  return <header className="crm-operations bg-white border-b border-slate-200 sm:sticky sm:top-0 z-20">
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3">
       <h1 className="flex items-center gap-2 text-base font-bold text-slate-900">
         <span className="text-blue-600">{icon}</span>{title}

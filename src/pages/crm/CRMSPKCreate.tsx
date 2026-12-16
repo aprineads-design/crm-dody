@@ -771,7 +771,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
 
   /* ════════════════════════════════════ RENDER ════════════════════════ */
   return (
-    <div ref={spkRoot} inert={saving} aria-busy={saving} className="w-full min-w-0 min-h-screen bg-[#f4f6fb] font-sans pb-12 [&_button]:rounded [&_button]:shadow-none">
+    <div ref={spkRoot} inert={saving} aria-busy={saving} className="spk-form w-full min-w-0 min-h-screen bg-[#f4f6fb] font-sans pb-12 [&_button]:rounded [&_button]:shadow-none">
 
       {/* Toast Notification */}
       {draftToast && (
@@ -782,7 +782,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
       )}
 
       {/* ── Top Header ─────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-20 print:hidden">
+      <div className="spk-header bg-white border-b border-slate-200 sticky top-0 z-20 print:hidden">
         <div className="w-full min-w-0 px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3">
           <button onClick={() => onNavigate('crm-orders')}
             className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 text-xs font-semibold transition-colors">
@@ -1229,7 +1229,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
 
                 {/* Tab Navigation */}
                 <div className="bg-white rounded border border-slate-200 overflow-hidden">
-                  <div className="flex border-b border-slate-100 overflow-x-auto">
+                  <div className="inspection-tabs flex border-b border-slate-100 overflow-x-auto">
                     {checkTabs.map((tab, i) => {
                       const tabOk   = tab.items.filter(x => x.result === 'ok').length;
                       const tabWarn = tab.items.filter(x => x.result === 'perhatian').length;
@@ -1310,7 +1310,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                       </h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">{spareparts.length} item • Total: {formatRp(subParts)}</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="catalog-buttons flex items-center gap-2">
                       {inventoryParts.length > 0 && (
                         <button
                           type="button"
@@ -1483,7 +1483,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                       </h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">Mekanik Pelaksana: <strong>{effectiveMekanikName || '—'}</strong> • Total: {formatRp(subJasa)}</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="catalog-buttons flex items-center gap-2">
                       {inventoryJasa.length > 0 && (
                         <button
                           type="button"
@@ -2022,7 +2022,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                     <div className="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto">
                       <Check size={24} />
                     </div>
-                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                    <div className="invoice-actions flex flex-wrap justify-center gap-3 pt-2">
                       <button onClick={handlePrint} className="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded transition-all flex items-center gap-1.5">
                         <Printer size={13} /> Cetak Nota Sekarang
                       </button>
@@ -2049,7 +2049,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
 
             {/* ── BOTTOM NAVIGATION ─────────────────────────────────── */}
             {!isFinal && (
-              <div className="sticky bottom-0 z-10 bg-white rounded border border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+              <div className="spk-steps sticky bottom-0 z-10 bg-white rounded border border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
                 <button onClick={() => step === 1 ? onNavigate('crm-orders') : setStep(s => s - 1)}
                   className="flex items-center gap-2 px-4 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded transition-all">
                   <ChevronLeft size={14} />

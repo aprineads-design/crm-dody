@@ -463,7 +463,7 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
   const recentOrders = orders.slice(0, 6);
 
   return (
-    <div className="w-full min-w-0 min-h-screen font-sans bg-[#f4f6fb] pb-8 [&_button]:shadow-none">
+    <div className="crm-dashboard w-full min-w-0 min-h-screen font-sans bg-[#f4f6fb] pb-8 [&_button]:shadow-none">
       <OperationsHeader title="Dashboard Bengkel" icon={<Activity size={20}/>}
         tabs={[
           {id:'summary',label:'Ringkasan'},
@@ -478,14 +478,14 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
               className="flex items-center gap-1.5 px-3.5 py-2 rounded border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all"
             >
               <Users size={14} className="text-blue-600" />
-              <span>Database Pelanggan</span>
+              <span><span className="hidden sm:inline">Database </span>Pelanggan</span>
             </button>
 
             <button
               onClick={() => onBuatSPK ? onBuatSPK() : onNavigate('crm-spk-create')}
               className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded transition-all"
             >
-              + Buat SPK Baru
+              + Buat SPK<span className="hidden sm:inline"> Baru</span>
             </button>
         </>}
       />
@@ -496,7 +496,7 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
             <span className="text-xs text-slate-500">{new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
           </div>
       {/* ─── Row 1: KPI Stat Cards ─── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="dash-stats grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded border border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total SPK Masuk</p>
@@ -544,7 +544,7 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
 
         </>}
         {(section === 'summary' || section === 'finance') && <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="dash-period flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-bold text-slate-900 mr-auto">Periode keuangan</h2>
             <div className="flex items-center gap-2 bg-white border border-slate-200 rounded px-3 py-1.5">
               <Calendar size={14} className="text-slate-500 shrink-0" />
@@ -574,7 +574,7 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
             <button className="px-3 py-2 rounded bg-blue-50 text-blue-700 text-xs font-semibold" onClick={()=>handleMonthChange(currentYear+'-'+currentMonth)}>Bulan ini</button>
           </div>
       {/* ─── Row 2: Revenue & Financial Highlights ─── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="dash-money grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded border border-slate-200 p-5 flex items-center gap-4">
           <div className="w-12 h-12 rounded bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
             <DollarSign size={24} />
@@ -978,7 +978,7 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
           </div>
 
           {/* TOTAL GABUNGAN */}
-          <div className="grid grid-cols-3 divide-x divide-slate-100 bg-slate-50/60">
+          <div className="dash-totals grid grid-cols-3 divide-x divide-slate-100 bg-slate-50/60">
             <div className="p-4 text-center">
               <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Total Saldo Kas</p>
               <p className={`text-base font-bold ${financeMetrics.saldoKas >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
@@ -1365,7 +1365,7 @@ export function CRMDashboard({ orders, customers = [], onUpdateStatus, onNavigat
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs text-left">
+          <table className="mobile-records dash-recent min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="px-4 py-3.5">NOMOR SPK</th>

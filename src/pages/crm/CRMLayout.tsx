@@ -6,7 +6,7 @@ import {
   UserSquare2, MessageSquare, HelpCircle, ChevronDown,
   ChevronRight, LogOut, Menu, X, Bell, Settings, Search, ChevronLeft,
   UserCircle, Building2, FileText, BarChart3, TrendingDown, Star, GitMerge, BookOpen,
-  Receipt
+  Receipt, CalendarDays, ClipboardList
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { PageType } from '../../types';
@@ -72,7 +72,9 @@ const navItems: NavItem[] = [
 export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>('service-order');
+  const [openGroup, setOpenGroup] = useState<string | null>(() =>
+    window.matchMedia('(min-width: 1024px)').matches ? 'service-order' : null);
+  const contentRef = useRef<HTMLElement>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -90,8 +92,13 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
   }, []);
   const settingsPage = activePage.startsWith('crm-settings');
 
-  // Sync open group with active page
+  // The drawer starts closed, even when a mobile deep link opens a child page.
   useEffect(() => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      contentRef.current?.scrollTo({ top: 0, left: 0 });
+      setOpenGroup(null);
+      return;
+    }
     const matchingGroup = navItems.find(item => item.children?.some(c => c.id === activePage));
     if (matchingGroup) {
       setOpenGroup(matchingGroup.id);
@@ -121,7 +128,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
   const sidebarW = collapsed ? 'w-16' : 'w-60';
 
   return (
-    <div className="h-screen overflow-hidden bg-[#f4f6fb] flex font-sans print:h-auto print:overflow-visible print:bg-white">
+    <div className="crm-shell h-screen overflow-hidden bg-[#f4f6fb] flex font-sans print:h-auto print:overflow-visible print:bg-white">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -160,7 +167,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
               <ChevronRight size={12} />
             </button>
           )}
-          <button className="lg:hidden ml-auto text-white/50" onClick={() => setSidebarOpen(false)}>
+          <button aria-label="Tutup menu" className="lg:hidden ml-auto text-white/50" onClick={() => setSidebarOpen(false)}>
             <X size={18} />
           </button>
         </div>
@@ -234,6 +241,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
             return (
               <div key={item.id}>
                 <button
+                  aria-expanded={!collapsed && isOpen}
                   onClick={() => !collapsed && toggleGroup(item.id)}
                   title={item.label}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-semibold transition-all relative
@@ -308,11 +316,12 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
 
         {/* Topbar */}
         <header className="bg-white border-b border-slate-200/80 h-14 flex items-center px-4 sm:px-6 gap-4 flex-shrink-0 sticky top-0 z-30 print:hidden">
-          <button className="lg:hidden text-slate-500 hover:text-slate-900" onClick={() => setSidebarOpen(true)}>
+          <button aria-label="Buka menu" aria-expanded={sidebarOpen} className="lg:hidden text-slate-500 hover:text-slate-900" onClick={() => { setCollapsed(false); setSidebarOpen(true); }}>
             <Menu size={20} />
           </button>
 
           {/* Search */}
+          <span className="sm:hidden text-sm font-bold text-slate-900 truncate">Dody Kemrenyes</span>
           <div className="relative hidden sm:flex items-center">
             <Search size={15} className="absolute left-3 text-slate-400" />
             <input
@@ -326,7 +335,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
 
           {/* Right actions */}
           <div className="flex items-center gap-1.5">
-            <button className="relative w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors">
+            <button aria-label="Notifikasi" className="relative w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors">
               <Bell size={18} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
             </button>
@@ -338,7 +347,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
+                aria-label="Menu akun" className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
               >
                 <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
                   <span className="text-white font-bold text-xs uppercase">
@@ -407,13 +416,26 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
         </header>
 
         {/* Content Area - Independent Scroll Container */}
-        <main className="flex-1 overflow-y-auto print:overflow-visible print:h-auto print:p-0">
+        <main ref={contentRef} data-page={activePage} className="flex-1 overflow-y-auto print:overflow-visible print:h-auto print:p-0">
           <Preferences.Provider value={prefs}>
             {!ready ? <p className="p-5 text-sm">Memuat akun...</p> : settingsPage
               ? <React.Fragment key={activePage + currentUser?.id}><CRMSettings page={activePage} navigate={handleNavClick} user={currentUser} saved={setPrefs}/></React.Fragment>
               : children}
           </Preferences.Provider>
         </main>
+        <nav aria-label="Navigasi cepat" className="crm-dock hidden print:hidden">
+          {([
+            ['crm-dashboard', 'Beranda', LayoutDashboard],
+            ['crm-booking', 'Booking', CalendarDays],
+            ['crm-orders', 'Daftar SPK', ClipboardList],
+            ['crm-customers', 'Pelanggan', Users],
+          ] as const).map(([page, label, Icon]) => (
+            <button key={page} type="button" aria-current={activePage === page ? 'page' : undefined}
+              onClick={() => { setDropdownOpen(false); handleNavClick(page); }}>
+              <Icon size={20} aria-hidden="true" />{label}
+            </button>
+          ))}
+        </nav>
       </div>
     </div>
   );

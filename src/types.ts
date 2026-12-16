@@ -286,6 +286,7 @@ export interface CRMOrder extends BookingData {
   keluhan?: string;
   kmRecordedAt?: string;
   visitStatus?: 'Visit' | 'Non Visit';
+  removedFromBookingArea?: boolean;
   customerId?: string;
   serviceLocation?: string;
   id: string;
