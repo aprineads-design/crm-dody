@@ -53,7 +53,7 @@ export function CRMCustomerRFM({ customers, orders, onNavigate }: Props) {
       <div className="px-4 sm:px-6 py-5 space-y-4">
 
       {/* Segment Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+      <div className="metric-strip grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
         {(Object.keys(SEGMENT_CONFIG) as RFMSegment[]).map(seg => {
           const cfg = SEGMENT_CONFIG[seg];
           const count = segCounts[seg] || 0;
@@ -83,8 +83,8 @@ export function CRMCustomerRFM({ customers, orders, onNavigate }: Props) {
             <p className="text-xs text-slate-500">{SEGMENT_CONFIG[filterSeg as RFMSegment]?.desc}</p>
           )}
         </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-xs">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+          <table className="crm-records min-w-full text-xs">
             <thead><tr className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] border-b border-slate-200">
               <th className="px-5 py-3">PELANGGAN</th>
               <th className="px-3 py-3 text-center">SEGMEN</th>
@@ -124,7 +124,7 @@ export function CRMCustomerRFM({ customers, orders, onNavigate }: Props) {
                     </td>
                     <td className="px-3 py-3.5 text-center"><span className="font-bold text-blue-700">{c.totalOrdersCount || 0}x</span></td>
                     <td className="px-3 py-3.5 text-right"><span className="font-black text-emerald-700">{formatRp(c.totalSpent || 0)}</span></td>
-                    <td className="px-3 py-3.5 text-center">
+                    <td data-field="Aksi" className="px-3 py-3.5 text-center">
                       <a href={`https://wa.me/${c.phone?.replace(/[^0-9]/g, '')}?text=Halo%20${encodeURIComponent(c.name)}%2C%20kami%20dari%20Dody%20Kemrenyes%20mengundang%20Anda%20untuk%20servis%20berkala.`}
                         target="_blank" rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px] hover:bg-emerald-100 transition-colors">

@@ -726,7 +726,7 @@ export function CRMJurnal({ orders, activeTab: propTab = 'toko', onNavigate }: C
         </div>
 
         {/* ── FILTER BAR ── */}
-        <div className="bg-white rounded border border-slate-200 p-3.5 flex flex-wrap gap-3 items-end">
+        <div className="journal-filters bg-white rounded border border-slate-200 p-3.5 flex flex-wrap gap-3 items-end">
           <div>
             <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Bulan</label>
             <input
@@ -770,7 +770,7 @@ export function CRMJurnal({ orders, activeTab: propTab = 'toko', onNavigate }: C
 
         {/* ── SUMMARY CARDS ── */}
         {showSummary && (
-          <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3">
+          <div className="metric-strip grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3">
             {[
               {
                 label: 'Cash Masuk',
@@ -863,8 +863,8 @@ export function CRMJurnal({ orders, activeTab: propTab = 'toko', onNavigate }: C
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+            <table className="crm-records w-full text-xs">
               <thead>
                 <tr className="bg-slate-800 text-white">
                   <th className="px-3 py-2.5 text-left font-bold text-[11px] whitespace-nowrap">TANGGAL</th>
@@ -913,7 +913,7 @@ export function CRMJurnal({ orders, activeTab: propTab = 'toko', onNavigate }: C
                       <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">{entry.noAkunKredit}</td>
                       <td className="px-3 py-2.5 text-slate-700 font-medium">{entry.namaAkunKredit}</td>
                       <td className="px-3 py-2.5 text-right font-bold text-red-600 whitespace-nowrap">{entry.kredit > 0 ? formatRp(entry.kredit) : '–'}</td>
-                      <td className="px-3 py-2.5 text-center">
+                      <td data-field="Aksi" className="px-3 py-2.5 text-center">
                         {entry.isManual ? (
                           <div className="flex items-center justify-center gap-1">
                             <button onClick={() => editManual(entry)} className="w-6 h-6 rounded bg-indigo-100 text-indigo-600 hover:bg-indigo-200 flex items-center justify-center transition-all" title="Edit"><Edit3 className="w-3 h-3" /></button>
@@ -1187,7 +1187,7 @@ export function CRMJurnal({ orders, activeTab: propTab = 'toko', onNavigate }: C
             </div>
 
             {/* 4 KPI Summary Cards */}
-            <div className="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="metric-strip p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="bg-white p-3.5 rounded border border-slate-200">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-bold text-slate-500">Total Harga Jual (Omset)</span>
@@ -1323,7 +1323,7 @@ export function CRMJurnal({ orders, activeTab: propTab = 'toko', onNavigate }: C
             </div>
 
             {/* 5 KPI Summary Cards Tab Bengkel */}
-            <div className="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="metric-strip p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-5 gap-3">
               <div className="bg-white p-3.5 rounded border border-slate-200">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-bold text-slate-500">Total Pendapatan Jasa</span>

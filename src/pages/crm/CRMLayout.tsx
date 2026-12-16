@@ -1,3 +1,5 @@
+import '../../mobile-operations.css';
+import { InstallCRM } from './InstallCRM';
 import { CRMSettings } from './CRMSettings';
 import { Preferences, readPreferences, defaults } from './CRMPreferences';
 import React, { useState, useEffect, useRef } from 'react';
@@ -72,8 +74,7 @@ const navItems: NavItem[] = [
 export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(() =>
-    window.matchMedia('(min-width: 1024px)').matches ? 'service-order' : null);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const contentRef = useRef<HTMLElement>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -90,18 +91,18 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
     });
     return () => data.subscription.unsubscribe();
   }, []);
+  const operationsPage = [
+    'crm-customers', 'crm-customer-create', 'crm-customer-analysis', 'crm-customer-rfm',
+    'crm-employees', 'crm-inventory', 'crm-purchasing', 'crm-jurnal-toko',
+    'crm-jurnal-bengkel', 'crm-monitoring', 'crm-lpa',
+  ].includes(activePage) || activePage.startsWith('crm-settings');
   const settingsPage = activePage.startsWith('crm-settings');
 
-  // The drawer starts closed, even when a mobile deep link opens a child page.
+  // Only manual expansion resets on navigation. The route owns its parent group.
   useEffect(() => {
+    setOpenGroup(null);
     if (!window.matchMedia('(min-width: 1024px)').matches) {
       contentRef.current?.scrollTo({ top: 0, left: 0 });
-      setOpenGroup(null);
-      return;
-    }
-    const matchingGroup = navItems.find(item => item.children?.some(c => c.id === activePage));
-    if (matchingGroup) {
-      setOpenGroup(matchingGroup.id);
     }
   }, [activePage]);
 
@@ -210,8 +211,9 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
 
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isOpen = openGroup === item.id;
             const isGroupActive = item.children?.some(c => c.id === activePage);
+            const pinned = !!isGroupActive;
+            const isOpen = pinned || openGroup === item.id;
 
             if (item.page) {
               const isPageActive = item.id === 'settings' ? settingsPage : item.id !== 'bantuan' && item.page === activePage;
@@ -242,7 +244,8 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
               <div key={item.id}>
                 <button
                   aria-expanded={!collapsed && isOpen}
-                  onClick={() => !collapsed && toggleGroup(item.id)}
+                  aria-disabled={pinned}
+                  onClick={() => !collapsed && !pinned && toggleGroup(item.id)}
                   title={item.label}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-semibold transition-all relative
                     ${isGroupActive ? 'bg-white/10 text-white' : 'text-white/50 hover:bg-white/8 hover:text-white'}
@@ -286,6 +289,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
               </div>
             );
           })}
+          {!collapsed && <InstallCRM sidebar />}
         </nav>
 
         {/* User + Logout */}
@@ -416,7 +420,7 @@ export function CRMLayout({ activePage, onNavigate, onLogout, children }: CRMLay
         </header>
 
         {/* Content Area - Independent Scroll Container */}
-        <main ref={contentRef} data-page={activePage} className="flex-1 overflow-y-auto print:overflow-visible print:h-auto print:p-0">
+        <main ref={contentRef} data-page={activePage} data-operations={operationsPage || undefined} className="flex-1 overflow-y-auto print:overflow-visible print:h-auto print:p-0">
           <Preferences.Provider value={prefs}>
             {!ready ? <p className="p-5 text-sm">Memuat akun...</p> : settingsPage
               ? <React.Fragment key={activePage + currentUser?.id}><CRMSettings page={activePage} navigate={handleNavClick} user={currentUser} saved={setPrefs}/></React.Fragment>

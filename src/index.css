@@ -47,7 +47,27 @@
   .crm-shell > aside button:not(.w-full) { min-width: 40px; }
 }
 @media screen and (width < 40rem) {
-  .crm-shell { --gutter: clamp(12px, 4vw, 18px); }
+  /* Only the active CRM panel scrolls. Leave login and print layouts alone. */
+  html:has(.crm-shell), body:has(.crm-shell) {
+    overflow: hidden;
+    overscroll-behavior-y: none;
+  }
+  .crm-shell {
+    --gutter: clamp(12px, 4vw, 18px);
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    overflow: clip;
+  }
+  .crm-shell > div:has(> main) {
+    min-height: 0;
+    height: 100dvh;
+    overflow: clip;
+  }
+  .crm-shell main, .crm-shell aside nav, .crm-shell dialog {
+    overscroll-behavior-y: contain;
+  }
+  .crm-shell main:has(dialog[open], .fixed.inset-0) { overflow-y: hidden; }
   .crm-shell > div > header { padding-inline: 8px; gap: 4px; }
   .crm-shell > div > header button { min-height: 44px; min-width: 42px; }
   .crm-shell > div > header > button { display: grid; place-items: center; }

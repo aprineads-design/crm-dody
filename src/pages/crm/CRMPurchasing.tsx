@@ -124,7 +124,7 @@ export function CRMPurchasing() {
       <div className="w-full min-w-0 px-4 sm:px-6 py-4 space-y-4">
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="metric-strip grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total PO', value: pos.length, color: 'text-slate-900', bg: 'bg-slate-100', icon: FileText },
           { label: 'PO Draft', value: totalDraft, color: 'text-amber-700', bg: 'bg-amber-100', icon: Clock },
@@ -145,8 +145,8 @@ export function CRMPurchasing() {
 
       {/* PO Table */}
       <div className="bg-white rounded border border-slate-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-xs text-left">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+          <table className="crm-records min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                 <th className="px-5 py-3">NO. PO</th>
@@ -202,10 +202,10 @@ export function CRMPurchasing() {
                     <td className="px-3 py-4">
                       <p className="text-[11px] text-slate-600 font-semibold">{new Date(po.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                     </td>
-                    <td className="px-3 py-4 text-center">
+                    <td data-field="Aksi" className="px-3 py-4 text-center">
                       <div className="flex items-center justify-center gap-1">
-                        <button onClick={() => openEdit(po)} className="p-1.5 rounded text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-colors"><Edit size={13} /></button>
-                        <button onClick={() => handleDelete(po.id, po.poNumber)} className="p-1.5 rounded text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"><Trash2 size={13} /></button>
+                        <button aria-label="Edit PO" onClick={() => openEdit(po)} className="p-1.5 rounded text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-colors"><Edit size={13} /></button>
+                        <button aria-label="Hapus PO" onClick={() => handleDelete(po.id, po.poNumber)} className="p-1.5 rounded text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"><Trash2 size={13} /></button>
                       </div>
                     </td>
                   </tr>
@@ -272,7 +272,7 @@ export function CRMPurchasing() {
                           <span className="text-[11px] font-bold text-emerald-700">{formatRp(item.totalPrice)}</span>
                         </div>
                       </div>
-                      <button onClick={() => removeItem(idx)} className="p-1 rounded text-slate-400 hover:text-red-600 transition-colors"><X size={13} /></button>
+                      <button aria-label="Hapus item" onClick={() => removeItem(idx)} className="p-1 rounded text-slate-400 hover:text-red-600 transition-colors"><X size={13} /></button>
                     </div>
                   ))}
                 </div>

@@ -1,3 +1,4 @@
+import { InstallCRM } from './InstallCRM';
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Lock, Mail, Eye, EyeOff, ArrowLeft, ShieldCheck, AlertCircle } from 'lucide-react';
@@ -163,6 +164,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
                 )}
               </button>
             </form>
+            <InstallCRM />
           </div>
         </div>
 

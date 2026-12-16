@@ -10,13 +10,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// Register Progressive Web App (PWA) Service Worker
-registerServiceWorker({
-  onNeedRefresh() {
-    window.dispatchEvent(new CustomEvent('pwa-need-refresh'));
-  },
-  onOfflineReady() {
-    console.log('[PWA] FHRCAR is ready for offline usage.');
-  },
-});
-
+registerServiceWorker();

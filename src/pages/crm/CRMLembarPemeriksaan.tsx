@@ -334,7 +334,7 @@ export function CRMLembarPemeriksaan() {
     <div className="min-h-full font-sans bg-[#f4f6fb] print:bg-white print:p-0">
       
       {/* ── Top Action Header (hidden on print) ── */}
-      <div className="print:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3">
+      <div className="lpa-toolbar print:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3">
         <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
           
           {/* Title & Tabs */}
@@ -375,7 +375,7 @@ export function CRMLembarPemeriksaan() {
 
           {/* Action Buttons for Form Tab */}
           {activeTab === 'form' && (
-            <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+            <div className="mobile-actions flex items-center justify-end gap-1.5 sm:gap-2">
               {currentDocId && (
                 <button
                   onClick={handleNewForm}
@@ -414,7 +414,7 @@ export function CRMLembarPemeriksaan() {
         <div className="print:hidden w-full p-3 sm:p-6 space-y-4 sm:space-y-6 pb-12">
           
           {/* Top Info Banner */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="metric-strip grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
             <div className="bg-white rounded-md border border-slate-200 p-3 sm:p-4">
               <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total LPA Tersimpan</p>
               <p className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5 sm:mt-1">{historyList.length} Lembar</p>
@@ -463,86 +463,9 @@ export function CRMLembarPemeriksaan() {
             )}
           </div>
 
-          {/* Mobile Card List (visible on small screens) */}
-          <div className="block sm:hidden space-y-3">
-            {loadingHistory ? (
-              <div className="bg-white rounded-md p-8 text-center text-slate-400 border border-slate-200 text-xs">
-                <RefreshCw size={18} className="animate-spin text-blue-600 mx-auto mb-2" />
-                Memuat riwayat...
-              </div>
-            ) : filteredHistory.length === 0 ? (
-              <div className="bg-white rounded-md p-8 text-center text-slate-400 border border-slate-200 text-xs">
-                <FileText size={28} className="mx-auto mb-2 text-slate-300" />
-                <p className="font-bold text-slate-700">Belum ada riwayat</p>
-              </div>
-            ) : (
-              filteredHistory.map((item) => {
-                const baikCount = countStatus('B', item.items);
-                const rusakCount = countStatus('R', item.items);
-
-                return (
-                  <div key={item.id} className="bg-white rounded-md border border-slate-200 p-3.5 space-y-2.5">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <span className="font-mono font-black text-xs text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                          {item.nopol || 'TANPA NOPOL'} <small className="font-medium text-slate-500">{item.template === 'ac-v1' ? 'AC Mobil' : 'Umum'}</small>
-                        </span>
-                        <p className="font-bold text-slate-800 text-sm mt-1">{item.pelanggan || 'Pelanggan Umum'}</p>
-                        <p className="text-slate-500 text-xs flex items-center gap-1">
-                          <Car size={11} /> {item.tipeMobil || 'Kendaraan tidak diisi'}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] text-slate-400 flex items-center justify-end gap-1">
-                          <Calendar size={10} /> {item.tanggal || '-'}
-                        </span>
-                        <div className="flex items-center gap-1 mt-1.5 justify-end">
-                          <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px]">
-                            {baikCount} B
-                          </span>
-                          <span className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${rusakCount > 0 ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-500'}`}>
-                            {rusakCount} R
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                      <span className="text-[11px] text-slate-500">Mekanik: {item.mekanik || '-'}</span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => handleEditLPA(item)}
-                          className="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 font-bold rounded-md text-xs"
-                        >
-                          <Edit3 size={11} /> Edit
-                        </button>
-                        <button
-                          onClick={() => {
-                            handleEditLPA(item);
-                            setTimeout(() => window.print(), 300);
-                          }}
-                          className="p-1 bg-slate-100 text-slate-700 rounded-md"
-                        >
-                          <Printer size={13} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteLPA(item.id!, item.nopol)}
-                          className="p-1 bg-red-50 text-red-600 rounded-md"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* Desktop Table View (hidden on small screens) */}
-          <div className="hidden sm:block bg-white rounded-md border border-slate-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+          <div className="bg-white rounded-md border border-slate-200 overflow-hidden">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+              <table className="crm-records w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold text-[10px] tracking-wider">
                     <th className="py-3 px-4">Tanggal & Nopol</th>
@@ -632,7 +555,7 @@ export function CRMLembarPemeriksaan() {
                             </p>
                           </td>
 
-                          <td className="py-3.5 px-4 text-right">
+                          <td data-field="Aksi" className="py-3.5 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleEditLPA(item)}
@@ -787,8 +710,8 @@ export function CRMLembarPemeriksaan() {
               </section>
             )}
             {/* ── Checklist Interactive Table ── */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-sm border-collapse min-w-[500px]">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+              <table className="lpa-checklist w-full text-xs sm:text-sm border-collapse min-w-[500px]">
                 <thead>
                   <tr className="bg-slate-900 text-white select-none">
                     <th className="text-center py-2.5 px-2 text-[10px] font-bold tracking-widest uppercase border-r border-white/10 w-9">
@@ -833,31 +756,33 @@ export function CRMLembarPemeriksaan() {
                               <td className="text-center py-1.5 px-1 border-r border-slate-100">
                                 <button
                                   type="button"
+                                  aria-label={"Baik: " + item.label} aria-pressed={val.status === 'B'}
                                   onClick={() => setItem(item.no, 'status', val.status === 'B' ? '' : 'B')}
                                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center mx-auto transition-all border font-black text-xs
                                     ${val.status === 'B'
                                       ? 'bg-emerald-600 border-emerald-600 text-white scale-105'
                                       : 'border-slate-300 text-slate-300 hover:border-emerald-400 hover:text-emerald-500 bg-white'}`}
                                 >
-                                  {val.status === 'B' ? <Check size={14} strokeWidth={3} /> : 'B'}
+                                  {val.status === 'B' ? <Check size={14} strokeWidth={3} /> : <span className="hidden sm:inline">B</span>}<span className="sm:hidden">Baik</span>
                                 </button>
                               </td>
                               <td className="text-center py-1.5 px-1 border-r border-slate-100">
                                 <button
                                   type="button"
+                                  aria-label={"Rusak: " + item.label} aria-pressed={val.status === 'R'}
                                   onClick={() => setItem(item.no, 'status', val.status === 'R' ? '' : 'R')}
                                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center mx-auto transition-all border font-black text-xs
                                     ${val.status === 'R'
                                       ? 'bg-red-600 border-red-600 text-white scale-105'
                                       : 'border-slate-300 text-slate-300 hover:border-red-400 hover:text-red-500 bg-white'}`}
                                 >
-                                  {val.status === 'R' ? <XIcon size={14} strokeWidth={3} /> : 'R'}
+                                  {val.status === 'R' ? <XIcon size={14} strokeWidth={3} /> : <span className="hidden sm:inline">R</span>}<span className="sm:hidden">Rusak</span>
                                 </button>
                               </td>
                               <td className="py-1 px-2.5">
                                 <input
                                   type="text"
-                                  value={val.catatan}
+                                  aria-label={"Catatan " + item.label} value={val.catatan}
                                   onChange={e => setItem(item.no, 'catatan', e.target.value)}
                                   placeholder="Ketik catatan..."
                                   className="w-full text-xs text-slate-700 bg-transparent border-b border-slate-200 focus:outline-none focus:border-red-400 py-1 placeholder-slate-300 transition-colors"

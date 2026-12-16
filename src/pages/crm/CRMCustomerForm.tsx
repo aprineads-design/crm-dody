@@ -555,7 +555,7 @@ export function CRMCustomerForm({ customer, onBack, onNavigate, onSaveSuccess, o
           )}
 
           {/* Bottom Action Buttons */}
-          <div className="flex flex-wrap items-center justify-end gap-3 p-4 bg-white border border-slate-200 rounded">
+          <div className="mobile-actions flex flex-wrap items-center justify-end gap-3 p-4 bg-white border border-slate-200 rounded">
             <button
               type="button"
               onClick={onBack}

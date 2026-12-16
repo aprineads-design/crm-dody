@@ -1,140 +1,36 @@
-/**
- * Service Worker for FHRCAR Auto Services PWA
- * Version: v1.0.0
- */
+const CACHE = 'dody-crm-offline-v1';
+const OFFLINE = '/offline.html';
 
-const CACHE_NAME = 'fhrcar-cache-v2';
-const OFFLINE_FALLBACK_URL = '/index.html';
-
-const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/logo.png',
-  '/logo-putih.png',
-  '/icons/icon-96x96.png',
-  '/icons/icon-192x192.png',
-  '/icons/icon-512x512.png',
-];
-
-// 1. Install event: Pre-cache core app shell
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll([OFFLINE, '/icons/icon-192x192.png']);
+    await self.skipWaiting();
+  })());
 });
 
-// 2. Activate event: Clean up old caches & claim clients immediately
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache.startsWith('fhrcar-cache-') && cache !== CACHE_NAME) {
-            console.log('[SW] Deleting old cache:', cache);
-            return caches.delete(cache);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('fhrcar-cache-') || (key.startsWith('dody-crm-offline-') && key !== CACHE)) {
+        await caches.delete(key);
+      }
+    }
+    await self.clients.claim();
+  })());
 });
 
-// 3. Fetch event: Strategic caching
-self.addEventListener('fetch', (event) => {
-  if (['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname)) return;
+// Never store authenticated responses, API requests or CRM pages.
+self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
-
-  // Skip non-GET requests and non-http requests
-  if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
-    return;
-  }
-
-  // Skip Supabase, Firebase, Google APIs from SW caching
-  if (
-    url.hostname.includes('supabase.co') ||
-    url.hostname.includes('firestore.googleapis.com') ||
-    url.hostname.includes('identitytoolkit.googleapis.com') ||
-    url.hostname.includes('securetoken.googleapis.com') ||
-    url.hostname.includes('generativelanguage.googleapis.com') ||
-    url.hostname.includes('api.wa.me')
-  ) {
-    return;
-  }
-
-  // A. Navigation requests (HTML pages): Network-First, fallback to cached index.html
+  if (url.origin !== self.location.origin || request.method !== 'GET') return;
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) return cachedResponse;
-          const fallback = await caches.match(OFFLINE_FALLBACK_URL);
-          return fallback || new Response('Anda sedang offline. Buka kembali saat tersambung internet.', {
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          });
-        })
-    );
-    return;
-  }
-
-  // B. Google Fonts & Static CDN assets: Cache-First / Stale-While-Revalidate
-  if (
-    url.hostname.includes('fonts.googleapis.com') ||
-    url.hostname.includes('fonts.gstatic.com') ||
-    url.hostname.includes('images.unsplash.com') ||
-    url.hostname.includes('i.ibb.co')
-  ) {
-    event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        if (cachedResponse) {
-          // Revalidate in background
-          fetch(request).then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse));
-            }
-          }).catch(() => {});
-          return cachedResponse;
-        }
-        return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-          }
-          return networkResponse;
-        });
-      })
-    );
-    return;
-  }
-
-  // C. App Scripts, CSS, Images, Icons: Stale-While-Revalidate
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
-  );
-});
-
-// 4. Message event: Client requests skip waiting
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+    event.respondWith(fetch(request).catch(async () =>
+      (await caches.match(OFFLINE, { cacheName: CACHE })) ||
+      new Response('Dody CRM memerlukan koneksi internet.', { status: 503 })
+    ));
+  } else if (url.pathname === '/icons/icon-192x192.png') {
+    event.respondWith(caches.match(url.pathname, { cacheName: CACHE }).then(hit => hit || fetch(request)));
   }
 });

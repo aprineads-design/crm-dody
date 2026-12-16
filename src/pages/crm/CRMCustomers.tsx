@@ -235,10 +235,10 @@ export function CRMCustomers({
             <p className="text-xs text-slate-500 mt-0.5">Kelola kontak, kendaraan, dan riwayat servis</p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="mobile-actions flex items-center gap-2 flex-wrap">
             <button className="flex items-center gap-1.5 px-3.5 py-2 rounded border border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors">
               <Download size={14} />
-              <span>Download Template CSV</span>
+              <span><span className="hidden sm:inline">Download </span>Template CSV</span>
             </button>
             <button className="flex items-center gap-1.5 px-3.5 py-2 rounded border border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors">
               <Upload size={14} />
@@ -254,7 +254,7 @@ export function CRMCustomers({
           </div>
         </div>
       </div>
-      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded border border-slate-200 bg-slate-200 overflow-hidden">
+      <dl className="metric-strip grid grid-cols-2 lg:grid-cols-4 gap-px rounded border border-slate-200 bg-slate-200 overflow-hidden">
         {[
           ['Total pelanggan', customers.length],
           ['Kendaraan terdaftar', totalVehicles],
@@ -269,7 +269,7 @@ export function CRMCustomers({
       {/* ─── Tabs ─── */}
       <div className="bg-white rounded border border-slate-200 overflow-hidden">
         {/* Tab Navigation */}
-        <div className="flex flex-wrap border-b border-slate-200">
+        <div className="mobile-actions flex flex-wrap border-b border-slate-200">
           {TABS.map(tab => (
             <button
               key={tab.id}
@@ -288,7 +288,7 @@ export function CRMCustomers({
 
         {/* Filter Bar 1 - Search Inputs & Cabang */}
         <div className="p-4 border-b border-slate-100">
-          <div className="flex flex-col lg:flex-row items-center gap-3">
+          <div className="customer-search flex flex-col lg:flex-row items-center gap-3">
             {/* Search Nama/WA/Plat */}
             <div className="relative flex-1 min-w-[230px]">
               <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -327,7 +327,7 @@ export function CRMCustomers({
 
         {/* Filter Bar 2 - Dropdown Filters */}
         <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
-          <div className="flex flex-wrap gap-3 items-center">
+          <div className="customer-filters flex flex-wrap gap-3 items-center">
             {/* Merek Mobil */}
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold text-slate-500">MEREK MOBIL:</span>
@@ -380,7 +380,7 @@ export function CRMCustomers({
           </div>
 
           {/* Date Range Row */}
-          <div className="flex flex-wrap gap-3 items-center mt-3">
+          <div className="customer-dates flex flex-wrap gap-3 items-center mt-3">
             <span className="text-[11px] font-bold text-slate-500">GABUNG DARI:</span>
             <input
               type="date"
@@ -413,8 +413,8 @@ export function CRMCustomers({
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-xs text-left">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+          <table className="crm-records has-select min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="pl-4 pr-2 py-3 w-8 whitespace-nowrap">
@@ -569,7 +569,7 @@ export function CRMCustomers({
                       </td>
 
                       {/* Aksi */}
-                      <td className="px-3 py-3.5 pr-4 text-right whitespace-nowrap">
+                      <td data-field="Aksi" className="px-3 py-3.5 pr-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleViewClick(c)}
@@ -633,7 +633,7 @@ export function CRMCustomers({
         </div>
 
         {/* Table Footer */}
-        <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-t border-slate-200">
+        <div className="records-footer flex items-center justify-between px-5 py-3 bg-slate-50 border-t border-slate-200">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500">Baris per halaman:</span>
             <select className="px-2 py-1 text-xs border border-slate-200 rounded bg-white text-slate-700 outline-none">

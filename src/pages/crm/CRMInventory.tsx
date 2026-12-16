@@ -249,10 +249,10 @@ export function CRMInventory() {
         active={activeTab} select={id=>{setActiveTab(id);setSelected([]);setFilterCategory('Semua');setSearch('');setShowHppWarning(false)}}
         actions={<button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"><Plus size={15}/>Tambah {activeTab === 'jasa' ? 'Jasa' : activeTab === 'komisi' ? 'Jasa Paket' : currentType === 'sparepart' ? 'Sparepart' : 'Jasa'}</button>}/>
       <div className="w-full min-w-0 px-4 sm:px-6 py-4 space-y-4">
-        <div className="flex flex-wrap gap-2 items-center">
+        <div className="mobile-actions flex flex-wrap gap-2 items-center">
 
             <button className="flex items-center gap-1.5 px-3 py-2 rounded border border-slate-200 bg-white text-slate-600 font-semibold text-xs hover:bg-slate-50 transition-colors">
-              <Download size={13} />Download Template CSV ({activeTab === 'jasa' ? 'Jasa' : 'Sparepart'})
+              <Download size={13} /><span className="sm:hidden">Template CSV</span><span className="hidden sm:inline">Download Template CSV ({activeTab === 'jasa' ? 'Jasa' : 'Sparepart'})</span>
             </button>
             <button className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors">
               <Upload size={13} />Import CSV
@@ -278,7 +278,7 @@ export function CRMInventory() {
 
         {/* Filter Row */}
         {(activeTab === 'jasa' || activeTab === 'sparepart') && (
-          <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50/50">
+          <div className="stock-filters flex flex-wrap items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50/50">
             {/* Category filter */}
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold text-slate-500">TAMPILKAN:</span>
@@ -324,7 +324,7 @@ export function CRMInventory() {
             {activeTab === 'jasa' && tabCounts.jasa > 0 && (
               <button
                 onClick={handleDeleteAllServices}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-red-200 bg-white hover:bg-red-50 text-red-600 font-bold text-xs transition-colors cursor-pointer"
+                className="duplicate-service-delete flex items-center gap-1.5 px-3 py-1.5 rounded border border-red-200 bg-white hover:bg-red-50 text-red-600 font-bold text-xs transition-colors cursor-pointer"
                 title="Hapus seluruh master data jasa service"
               >
                 <Trash2 size={13} className="text-red-500" />
@@ -348,12 +348,12 @@ export function CRMInventory() {
 
         {/* ─── Table for Jasa & Sparepart ─── */}
         {(activeTab === 'jasa' || activeTab === 'sparepart') && (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
+          <div className="overflow-x-auto" role="region" aria-label="Daftar produk dan jasa" tabIndex={0}>
+            <table className="crm-records inventory-rows has-select min-w-full text-xs text-left">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                   <th className="pl-5 pr-2 py-3 w-8">
-                    <input type="checkbox"
+                    <input type="checkbox" aria-label="Pilih semua item"
                       checked={selected.length === filtered.length && filtered.length > 0}
                       onChange={toggleAll}
                       className="w-3.5 h-3.5 accent-red-600"
@@ -395,7 +395,7 @@ export function CRMInventory() {
                     return (
                       <tr key={item.id} className={`hover:bg-slate-50/80 transition-colors group ${selected.includes(item.id) ? 'bg-blue-50/30' : ''}`}>
                         <td className="pl-5 pr-2 py-3.5">
-                          <input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggleSelect(item.id)} className="w-3.5 h-3.5 accent-red-600" />
+                          <input type="checkbox" aria-label={`Pilih ${item.name}`} checked={selected.includes(item.id)} onChange={() => toggleSelect(item.id)} className="w-3.5 h-3.5 accent-red-600" />
                         </td>
                         <td className="px-3 py-3.5 text-slate-400 font-bold">{idx + 1}</td>
                         <td className="px-3 py-3.5">
@@ -403,7 +403,7 @@ export function CRMInventory() {
                             {item.skuCode}
                           </span>
                         </td>
-                        <td className="px-3 py-3.5">
+                        <td data-field="Produk / jasa" className="px-3 py-3.5">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-slate-800 uppercase tracking-wide">
                               {(item.name || '').toUpperCase()}
@@ -471,12 +471,13 @@ export function CRMInventory() {
 
                           )}
                         </td>
-                        <td className="px-3 py-3.5 text-center">
+                        <td data-field="Aksi" className="px-3 py-3.5 text-center">
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => openEdit(item)}
                               className="p-1.5 rounded text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                               title="Edit"
+                              aria-label={`Edit ${item.name}`}
                             >
                               <Edit size={13} />
                             </button>
@@ -484,6 +485,7 @@ export function CRMInventory() {
                               onClick={() => handleDelete(item.id, item.name)}
                               className="p-1.5 rounded text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
                               title="Hapus"
+                              aria-label={`Hapus ${item.name}`}
                             >
                               <Trash2 size={13} />
                             </button>
@@ -606,7 +608,7 @@ export function CRMInventory() {
 
               return (
                 <div className="bg-white rounded border border-slate-200 overflow-hidden">
-                  <div className="p-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3 bg-slate-50/60">
+                  <div className="package-toolbar p-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3 bg-slate-50/60">
                     <div className="flex items-center gap-2">
                       <div className="w-2.5 h-2.5 rounded bg-indigo-500 animate-pulse"></div>
                       <h3 className="text-sm font-black text-slate-800">Daftar Pembagian Jasa Paket</h3>
@@ -627,7 +629,7 @@ export function CRMInventory() {
                     </div>
                   </div>
 
-                  <div className="overflow-x-auto">
+                  <div className="package-scroll overflow-x-auto" tabIndex={0} role="region" aria-label="Pembagian jasa paket">
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="bg-slate-100/90 text-slate-700 border-b border-slate-200">
@@ -646,7 +648,9 @@ export function CRMInventory() {
                         {promoList.length === 0 ? (
                           <tr>
                             <td colSpan={9} className="text-center py-12 text-slate-400">
-                              Belum ada jasa paket yang terdaftar. Klik "+ Buat Paket Baru" di atas!
+                              <div className="package-empty">
+                                {search.trim() ? 'Tidak ada paket yang cocok dengan pencarian.' : 'Belum ada jasa paket yang terdaftar.'}
+                              </div>
                             </td>
                           </tr>
                         ) : (
@@ -760,7 +764,7 @@ export function CRMInventory() {
 
         {/* Table Footer */}
         {['jasa', 'sparepart'].includes(activeTab) && (
-          <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-t border-slate-200">
+          <div className="records-footer flex items-center justify-between px-5 py-3 bg-slate-50 border-t border-slate-200">
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500">Baris per halaman:</span>
               <select className="px-2 py-1 text-xs border border-slate-200 rounded bg-white outline-none">

@@ -1,0 +1,158 @@
+/* Compact operations pages, without changing the desktop or printed forms. */
+@media screen and (width < 40rem) {
+  main[data-operations] {
+    --touch: 44px;
+    --columns: repeat(2, minmax(0, 1fr));
+    --space: 8px;
+    overflow-wrap: anywhere;
+  }
+  main[data-operations] :is(button, select, input:not([type=checkbox],[type=radio],[type=hidden],[type=file],[type=color],[type=range])) {
+    min-height: var(--touch);
+    min-width: 0;
+    border-radius: 8px;
+  }
+  main[data-operations] button:not(.text-left,.hidden,.absolute,[role=switch]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    padding: 5px 8px;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  main[data-operations] button > svg { flex-shrink: 0; }
+  main[data-operations] :is(.grid,.flex) > :is(div,fieldset,select,input) { min-width: 0; }
+  main[data-operations] :is(.p-5,.p-6) { padding: 14px; }
+  main[data-operations] :is(.px-5,.px-6) { padding-inline: var(--gutter); }
+  main[data-operations] :is(.grid.gap-4,.grid.gap-5) { gap: 12px; }
+  main[data-operations] .grid-cols-2 > .bg-white { padding: 12px; }
+  main[data-operations] .grid-cols-2 :is(.text-xl,.text-2xl) {
+    font-size: clamp(15px,4.5vw,20px); line-height: 1.35; font-variant-numeric: tabular-nums;
+  }
+  main[data-operations] :is(.bg-white.rounded.border, .grid-cols-2 > button.text-left) { border-radius: 12px; }
+  main[data-operations] :is(.customer-header,.lpa-toolbar) { position: static; }
+  main[data-operations] :is(.crm-operations,.customer-header) > div:first-child { gap: 8px; }
+  main[data-operations] :is(.crm-operations,.customer-header) > div > div:empty { display: none; }
+  main[data-operations] :is(.mobile-actions, .crm-operations > div > div:has(button), .customer-header > div > div,
+    .fixed .border-t.flex:has(>button), #settings-form > .flex:has(>button)) {
+    display: grid; width: 100%; align-items: stretch; grid-template-columns: var(--columns); gap: var(--space);
+  }
+  main[data-operations] :is(.mobile-actions,.crm-operations > div > div,.customer-header > div > div,.fixed .border-t.flex) > button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  main[data-operations] :is(.mobile-actions,.crm-operations,.customer-header) button { width: 100%; margin: 0; }
+  main[data-operations] :is(.crm-operations,.customer-header) nav {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  }
+  main[data-operations] :is(.crm-operations,.customer-header) nav button { border-radius: 0; padding: 5px 3px; font-size: 12px; }
+  main[data-operations] :is(.crm-operations,.customer-header) nav button > span.size-6 { display: none; }
+  main[data-operations] .crm-operations nav:has(> :nth-child(4)) {
+    grid-auto-flow: row; grid-template-columns: var(--columns);
+  }
+  main[data-operations] .crm-operations nav:has(> :nth-child(4)) > :last-child:nth-child(odd) { grid-column: 1/-1; }
+  main[data-operations] .fixed.inset-0 { padding: 10px; }
+  main[data-operations] .fixed.inset-0 > div { max-height: 94dvh; overflow-y: auto; }
+  main[data-operations] .fixed .overflow-y-auto { overscroll-behavior: contain; }
+  main[data-operations] .fixed button:has(>svg:only-child) { min-width: var(--touch); }
+
+  main[data-operations] .customer-header > div > button { width: auto; padding-inline: 0; }
+  .customer-header > div > h1 { flex: 1; min-width: 0; }
+  .customer-header > div > div { flex-basis: 100%; }
+  main[data-operations] .stock-filters .duplicate-service-delete { display: none; }
+
+  /* Search, date ranges, product filters and journal controls */
+  .customer-search > div:not(:empty), .customer-filters > div, .stock-filters > * { width: 100%; }
+  .customer-search > div:empty { display: none; }
+  .customer-search > div:has(select), .customer-filters > div, .customer-dates, .stock-filters > div:has(select) {
+    display: grid; grid-template-columns: 38% minmax(0,1fr); gap: 8px; align-items: center;
+  }
+  .customer-dates button { grid-column: 1/-1; margin: 0; }
+  .customer-dates input, .journal-filters :is(input:not([type=checkbox]),select), main[data-page=crm-employees] select { width: 100%; }
+  .stock-filters, .customer-filters, .customer-search { gap: var(--space); }
+  .stock-filters label { min-height: var(--touch); justify-content: center; }
+  .journal-filters { display: grid; grid-template-columns: var(--columns); gap: 10px; }
+  .journal-filters > :not(:nth-child(2),:nth-child(3)) { grid-column: 1/-1; margin: 0; }
+  .journal-filters input[type=date] { padding-inline: 5px; font-size: 12px; }
+  main[data-page=crm-purchasing] .fixed .grid-cols-4 { grid-template-columns: var(--columns); }
+  main[data-page=crm-customer-create] [id^="customer-section-"] { scroll-margin-top: 12px; }
+  .records-footer { flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
+  .records-footer > div:first-child { justify-content: space-between; }
+  .records-footer > div:last-child { display: grid; grid-template-columns: 1fr 44px 1fr; }
+  main[data-operations] .records-footer button { width: 100%; padding-inline: 2px; }
+
+  /* Keep summaries and data rows compact. Only their own containers scroll. */
+  main[data-operations] .metric-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    gap: 8px;
+  }
+  main[data-operations] dl.metric-strip { gap: 1px; }
+  main[data-operations] .metric-strip > * {
+    flex: 0 0 clamp(142px, 42vw, 182px);
+    scroll-snap-align: start;
+    padding: 10px;
+  }
+  .metric-strip > button.text-left { display: grid; grid-template-columns: 36px 1fr; align-items: center; }
+  .metric-strip > button.text-left > div { margin: 0; }
+  .metric-strip > button.text-left > p:last-child { grid-column: 1/-1; }
+  main[data-operations] .overflow-x-auto:has(> table) {
+    max-width: 100%; overscroll-behavior-x: contain; scrollbar-width: thin;
+  }
+  main[data-operations] table { overflow-wrap: normal; word-break: normal; }
+  main[data-operations] th { white-space: nowrap; }
+  .package-toolbar > div { width: 100%; }
+  .package-toolbar > div:first-child { flex-wrap: wrap; }
+  .package-toolbar h3 { font-size: 13px; overflow-wrap: normal; }
+  .package-toolbar span { white-space: nowrap; }
+  .package-scroll { container-type: inline-size; }
+  .package-scroll table { min-width: max-content; }
+  .package-scroll td:not([colspan]) { white-space: nowrap; }
+  .package-empty {
+    position: sticky; left: 0; width: 100cqi; padding-inline: 16px;
+    white-space: normal; color: #64748b; line-height: 1.6;
+  }
+  .crm-records, .lpa-checklist {
+    border-collapse: separate; border-spacing: 0; white-space: nowrap; overflow-wrap: normal;
+  }
+  .crm-records :is(th,td):not([colspan]), .lpa-checklist :is(th,td):not([colspan]) {
+    padding: 6px 10px; border-bottom: 1px solid #e2e8f0;
+  }
+  .crm-records th, .lpa-checklist th { height: 40px; }
+  .crm-records tbody td { height: 54px; }
+  .crm-records.has-select :is(th,td):nth-child(2) { display: none; }
+  .crm-records input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+  .crm-records td[data-field="Produk / jasa"] > div { flex-wrap: nowrap; }
+  .crm-records tbody td[colspan] { white-space: normal; padding: 20px 12px; }
+  .crm-records tbody td[colspan] > * { max-width: 75vw; position: sticky; left: 12px; }
+  .crm-records td[data-field="Aksi"] { padding: 4px; }
+  .crm-records td[data-field="Aksi"] > div { flex-wrap: nowrap; }
+  .crm-records td[data-field="Aksi"] :is(button,a) {
+    display: inline-flex; justify-content: center; align-items: center; min-width: var(--touch);
+    min-height: var(--touch); height: auto; padding: 6px; border-radius: 8px;
+    color: #1d4ed8; background: #eff6ff;
+  }
+  .crm-records td[data-field="Aksi"] :is([title^="Hapus"],[aria-label^="Hapus"]) { background: #fff1f2; color: #be123c; }
+  .crm-records td[data-field="Aksi"] a[href*="wa.me"] { color: #047857; background: #ecfdf5; }
+  .crm-records td[data-field="Aksi"] svg { width: 16px; height: 16px; }
+  /* Pin the action column only where it contains at most two compact buttons. */
+  main:is([data-page=crm-inventory],[data-page=crm-employees],[data-page=crm-purchasing])
+    .crm-records :is(th:last-child,td[data-field="Aksi"]) {
+    position: sticky; right: 0; background: white; box-shadow: -4px 0 8px #0f172a0a;
+    border-left: 1px solid #e2e8f0; padding-inline: 4px;
+  }
+  .crm-records tfoot { white-space: normal; }
+  .lpa-toolbar > div > div:first-child { flex-direction: column; align-items: stretch; }
+  .lpa-toolbar > div > div:first-child > div:last-child { display: grid; grid-template-columns: var(--columns); }
+  .lpa-checklist td button { width: 68px; height: auto; scale: 1; }
+  .lpa-checklist td button[aria-pressed=false] { color: #475569; }
+  .lpa-checklist td input { width: 170px; background: white; padding-inline: 10px; border: 1px solid #dce3ee; }
+}
+@media screen and (width < 23rem) {
+  .journal-filters { grid-template-columns: 1fr; }
+}

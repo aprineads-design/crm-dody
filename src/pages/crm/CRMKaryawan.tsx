@@ -182,7 +182,7 @@ export function CRMKaryawan({ employees, onNavigate }: CRMKaryawanProps) {
       <div className="w-full min-w-0 px-4 sm:px-6 py-4 space-y-4">
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="metric-strip grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="bg-white rounded border border-slate-200 p-4">
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Karyawan</p>
           <p className="text-2xl font-black text-slate-900 mt-1">{totalCount}</p>
@@ -237,8 +237,8 @@ export function CRMKaryawan({ employees, onNavigate }: CRMKaryawanProps) {
 
       {/* Table */}
       <div className="bg-white rounded border border-slate-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+          <table className="crm-records w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3.5 px-4">No.</th>
@@ -300,7 +300,7 @@ export function CRMKaryawan({ employees, onNavigate }: CRMKaryawanProps) {
                         {emp.status === 'active' ? 'Aktif' : 'Non-Aktif'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-center">
+                    <td data-field="Aksi" className="py-3.5 px-4 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           onClick={() => openEdit(emp)}

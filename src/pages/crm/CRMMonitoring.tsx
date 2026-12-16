@@ -121,7 +121,7 @@ export function CRMMonitoring({orders: history}: CRMMonitoringProps) {
       <div className="w-full min-w-0 px-4 sm:px-6 py-5 space-y-4">
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 xl:grid-cols-5 gap-4">
+      <div className="metric-strip grid grid-cols-2 xl:grid-cols-5 gap-4">
         {[
           { label: 'Pendapatan', value: formatRp(totalRevenue), sub: 'Dari SPK selesai', icon: DollarSign, color: 'text-emerald-700', bg: 'bg-emerald-100' },
           { label: 'SPK Selesai', value: completedOrders, sub: 'Pekerjaan selesai', icon: CheckCircle, color: 'text-blue-700', bg: 'bg-blue-100' },

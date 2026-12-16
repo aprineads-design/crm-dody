@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function CustomerHeader({ title, back, actions, labels, active, select }: Props) {
-  return <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+  return <header className="customer-header sticky top-0 z-20 border-b border-slate-200 bg-white">
     <div className="flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 text-xs">
       <button type="button" className="flex items-center gap-1.5 text-slate-500 hover:text-blue-700 font-semibold" onClick={back}>
         <ArrowLeft size={15}/> Pelanggan
