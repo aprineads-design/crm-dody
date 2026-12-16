@@ -21,27 +21,10 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
     setLoading(true);
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPass = password.trim();
-
-    // 1. Direct Master Admin bypass
-    if (
-      (cleanEmail === 'admin@dodykemrenyes.com' ||
-        cleanEmail === 'admin@fhrcar.xyz' ||
-        cleanEmail === 'admin' ||
-        cleanEmail === 'admin@fhr.com') &&
-      (cleanPass === 'fhr12345' || cleanPass === 'admin123' || cleanPass === 'admin')
-    ) {
-      localStorage.setItem('fhrcar_local_auth', 'true');
-      setLoading(false);
-      onLoginSuccess();
-      return;
-    }
-
-    // 2. Try Supabase Auth for custom registered users
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
-        password: cleanPass,
+        password,
       });
 
       if (authError) {
@@ -49,8 +32,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
         return;
       }
 
-      if (data?.user) {
-        localStorage.setItem('fhrcar_local_auth', 'true');
+      if (data.session) {
         onLoginSuccess();
       }
     } catch {

@@ -99,9 +99,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageType>('crm-dashboard');
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(
-    () => (localStorage.getItem('fhrcar_local_auth') === 'true' ? true : null)
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [crmOrders, setCrmOrders] = useState<CRMOrder[]>([]);
   const [profiles, setCrmCustomers] = useState<CustomerItem[]>([]);
   const crmCustomers = React.useMemo(() => withServiceHistory(customersWithKm(profiles, crmOrders), crmOrders), [profiles, crmOrders]);
@@ -114,35 +112,10 @@ export default function App() {
   const [editingSPKOrder, setEditingSPKOrder] = useState<CRMOrder | null>(null);
 
   useEffect(() => {
-    const localAuth = localStorage.getItem('fhrcar_local_auth') === 'true';
-    if (localAuth) {
-      setIsAuthenticated(true);
-    }
-
-    let authRes: any;
-    try {
-      supabase.auth.getSession().then((res) => {
-        const session = res?.data?.session;
-        if (session) {
-          setIsAuthenticated(true);
-        } else if (!localAuth) {
-          setIsAuthenticated(false);
-        }
-      }).catch(() => {
-        if (!localAuth) setIsAuthenticated(false);
-      });
-
-      authRes = supabase.auth.onAuthStateChange((_event, session) => {
-        const isLocal = localStorage.getItem('fhrcar_local_auth') === 'true';
-        setIsAuthenticated(!!session || isLocal);
-      });
-
-      return () => {
-        authRes?.data?.subscription?.unsubscribe?.();
-      };
-    } catch {
-      if (!localAuth) setIsAuthenticated(false);
-    }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(Boolean(session));
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
