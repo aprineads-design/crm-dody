@@ -1,4 +1,4 @@
-const CACHE = 'dody-crm-offline-v1';
+const CACHE = 'dody-crm-offline-v2';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', event => {
