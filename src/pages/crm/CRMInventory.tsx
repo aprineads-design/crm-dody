@@ -7,16 +7,13 @@ import {
   Download, Upload, Printer, Tag, Clock, Shield, BarChart3, ChevronDown,
   Layers, ShoppingCart, TrendingUp, HelpCircle, Filter, Star
 } from 'lucide-react';
-import { InventoryItem, ProductCategory } from '../../types';
+import { InventoryItem, PRODUCT_CATEGORIES } from '../../types';
 import {
   subscribeToInventory, addInventoryItem, updateInventoryItem, deleteInventoryItem,
   deleteInventoryItems, deleteAllServices
 } from '../../lib/firestoreService';
 
-const CATEGORIES: (ProductCategory | string)[] = [
-  'SERVICE AC', 'TUNE UP', 'GANTI OLI', 'REM & KAMPAS', 'KELISTRIKAN',
-  'KAKI-KAKI', 'MESIN', 'TRANSMISI', 'BODY & CAT', 'SPAREPART UMUM', 'JASA LAINNYA'
-];
+const CATEGORIES = PRODUCT_CATEGORIES;
 
 const TABS = [
   { id: 'jasa', label: 'Daftar Jasa Service', icon: Tag },

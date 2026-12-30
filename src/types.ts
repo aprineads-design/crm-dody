@@ -30,6 +30,11 @@ export type ProductCategory =
   | 'KAKI-KAKI' | 'MESIN' | 'TRANSMISI' | 'BODY & CAT' | 'SPAREPART UMUM'
   | 'JASA LAINNYA';
 
+export const PRODUCT_CATEGORIES: (ProductCategory | string)[] = [
+  'SERVICE AC', 'TUNE UP', 'GANTI OLI', 'REM & KAMPAS', 'KELISTRIKAN',
+  'KAKI-KAKI', 'MESIN', 'TRANSMISI', 'BODY & CAT', 'SPAREPART UMUM', 'JASA LAINNYA'
+];
+
 const partUnits = ['pcs','liter','set','meter','botol','kaleng','pasang','drum','box'];
 
 export function partUnit(value?: string) {
@@ -73,11 +78,18 @@ export type POStatus = 'draft' | 'ordered' | 'received' | 'cancelled';
 export interface POItem {
   id: string;
   inventoryId: string;
+  skuCode?: string;
   name: string;
+  category?: ProductCategory | string;
   qty: number;
   unit: string;
   buyPrice: number;
+  sellPrice?: number;
+  minStock?: number;
+  warrantyDays?: number;
+  notes?: string;
   totalPrice: number;
+  syncedQty?: number;   // jumlah qty yang sudah dimasukkan ke stok sparepart
 }
 
 export interface PurchaseOrder {
@@ -91,6 +103,8 @@ export interface PurchaseOrder {
   notes?: string;
   orderedAt?: string;
   receivedAt?: string;
+  stockSynced?: boolean;
+  stockSyncedAt?: string;
   createdAt: string;
   updatedAt?: string;
 }

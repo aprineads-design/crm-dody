@@ -6,8 +6,10 @@ import {
   EmployeeItem,
   InventoryItem,
   PurchaseOrder,
+  POItem,
   DiscussionMessage,
-  ArticleItem
+  ArticleItem,
+  partUnit
 } from '../types';
 
 
@@ -1134,43 +1136,286 @@ export function subscribeToPurchaseOrders(callback: (pos: PurchaseOrder[]) => vo
   };
 }
 
+export function findMatchingSparepart(
+  item: Pick<POItem, 'inventoryId' | 'skuCode' | 'name'>,
+  catalog: InventoryItem[]
+): { item?: InventoryItem; ambiguous: boolean; matchedBy?: 'id' | 'sku' | 'name' } {
+  const norm = (v = '') => v.trim().replace(/\s+/g, ' ').toUpperCase();
+  const spareparts = catalog.filter(c => c && c.type === 'sparepart');
+
+  if (item.inventoryId) {
+    const byId = spareparts.find(c => c.id === item.inventoryId);
+    if (byId) return { item: byId, ambiguous: false, matchedBy: 'id' };
+  }
+
+  const skuKey = norm(item.skuCode);
+  if (skuKey) {
+    const bySku = spareparts.filter(c => norm(c.skuCode) === skuKey);
+    if (bySku.length === 1) return { item: bySku[0], ambiguous: false, matchedBy: 'sku' };
+    if (bySku.length > 1) return { ambiguous: true };
+  }
+
+  const nameKey = norm(item.name);
+  if (nameKey) {
+    const byName = spareparts.filter(c => norm(c.name) === nameKey);
+    if (byName.length === 1) return { item: byName[0], ambiguous: false, matchedBy: 'name' };
+    if (byName.length > 1) return { ambiguous: true };
+  }
+
+  return { ambiguous: false };
+}
+
+export interface POSyncResult {
+  items: POItem[];
+  createdCount: number;
+  updatedCount: number;
+  unchangedCount: number;
+  stockSyncedAt: string;
+}
+
+export async function syncPOItemsToInventory(
+  items: POItem[],
+  options: { defaultMinStock?: number } = {}
+): Promise<POSyncResult> {
+  const defaultMinStock = Number.isFinite(options.defaultMinStock) ? Number(options.defaultMinStock) : 5;
+  const now = new Date().toISOString();
+
+  // Fetch latest inventory from Supabase so stock increments stay accurate across sessions
+  const { data: freshRows, error: fetchError } = await supabase
+    .from('inventory')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (fetchError) {
+    throw new Error('Gagal memuat katalog sparepart dari database: ' + fetchError.message);
+  }
+
+  const workingCatalog: InventoryItem[] = (freshRows ?? []).map(mapInventoryFromRow);
+  const updatedItems: POItem[] = [];
+  let createdCount = 0;
+  let updatedCount = 0;
+  let unchangedCount = 0;
+
+  for (let idx = 0; idx < items.length; idx++) {
+    const rawItem = items[idx];
+    const qty = Number(rawItem.qty) || 0;
+    const prevSynced = Number(rawItem.syncedQty) || 0;
+    const delta = Number((qty - prevSynced).toFixed(3));
+    const skuCode = (rawItem.skuCode || '').toUpperCase().trim();
+    const name = (rawItem.name || '').toUpperCase().trim();
+    const category = (rawItem.category || 'SPAREPART UMUM').toUpperCase().trim();
+    const unit = partUnit(rawItem.unit);
+    const buyPrice = Math.max(0, Number(rawItem.buyPrice) || 0);
+    const sellPrice = Math.max(0, Number(rawItem.sellPrice) || 0);
+
+    if (!name) {
+      throw new Error(`Item #${idx + 1}: Nama sparepart wajib diisi sebelum sinkron stok.`);
+    }
+    if (qty <= 0) {
+      throw new Error(`Item #${idx + 1} (${name}): Jumlah harus lebih dari 0.`);
+    }
+
+    const match = findMatchingSparepart({ inventoryId: rawItem.inventoryId, skuCode, name }, workingCatalog);
+    if (match.ambiguous) {
+      throw new Error(`Item #${idx + 1} (${skuCode || name}): Ditemukan lebih dari satu sparepart yang cocok di katalog. Rapikan duplikat SKU/nama terlebih dahulu.`);
+    }
+
+    if (match.item) {
+      const existing = match.item;
+      const nextStock = Math.max(0, Number((Number(existing.stock || 0) + delta).toFixed(3)));
+      const nextBuyPrice = buyPrice > 0 ? buyPrice : Number(existing.buyPrice || 0);
+      const nextSellPrice = sellPrice > 0 ? sellPrice : Number(existing.sellPrice || 0);
+      const nextMinStock = rawItem.minStock != null && Number.isFinite(Number(rawItem.minStock)) && Number(rawItem.minStock) >= 0
+        ? Number(rawItem.minStock)
+        : Number(existing.minStock ?? defaultMinStock);
+      const nextWarranty = rawItem.warrantyDays != null && Number.isFinite(Number(rawItem.warrantyDays)) && Number(rawItem.warrantyDays) >= 0
+        ? Number(rawItem.warrantyDays)
+        : existing.warrantyDays;
+      const nextNotes = rawItem.notes?.trim() ? rawItem.notes.trim() : existing.notes;
+      const nextSku = existing.skuCode?.trim() ? existing.skuCode : skuCode;
+      const nextUnit = existing.unit?.trim() ? partUnit(existing.unit) : unit;
+      const nextCategory = existing.category?.trim() ? existing.category : category;
+
+      const needsDbUpdate =
+        delta !== 0 ||
+        nextBuyPrice !== Number(existing.buyPrice || 0) ||
+        nextSellPrice !== Number(existing.sellPrice || 0) ||
+        nextSku !== (existing.skuCode || '') ||
+        nextMinStock !== Number(existing.minStock ?? 0) ||
+        nextWarranty !== existing.warrantyDays ||
+        nextNotes !== existing.notes;
+
+      if (needsDbUpdate) {
+        const mergedInv: InventoryItem = {
+          ...existing,
+          skuCode: nextSku,
+          category: nextCategory,
+          unit: nextUnit,
+          stock: nextStock,
+          minStock: nextMinStock,
+          buyPrice: nextBuyPrice,
+          sellPrice: nextSellPrice,
+          warrantyDays: nextWarranty,
+          notes: nextNotes,
+          updatedAt: now,
+        };
+        const row = mapInventoryToRow(mergedInv);
+        const { data: savedRow, error: updError } = await supabase
+          .from('inventory')
+          .update(row)
+          .eq('id', existing.id)
+          .select('*')
+          .single();
+        if (updError || !savedRow) {
+          throw new Error(`Gagal memperbarui stok "${existing.name}": ${updError?.message || 'Tidak terkonfirmasi.'}`);
+        }
+        const savedInv = mapInventoryFromRow(savedRow);
+        const cIdx = workingCatalog.findIndex(c => c.id === existing.id);
+        if (cIdx >= 0) workingCatalog[cIdx] = savedInv;
+        if (delta !== 0) updatedCount++;
+        else unchangedCount++;
+      } else {
+        unchangedCount++;
+      }
+
+      updatedItems.push({
+        ...rawItem,
+        inventoryId: existing.id,
+        skuCode: nextSku,
+        name: name || existing.name,
+        category: nextCategory,
+        unit: nextUnit,
+        qty,
+        buyPrice: nextBuyPrice,
+        sellPrice: nextSellPrice,
+        minStock: nextMinStock,
+        warrantyDays: nextWarranty,
+        notes: rawItem.notes?.trim() || '',
+        totalPrice: qty * buyPrice,
+        syncedQty: qty,
+      });
+    } else {
+      if (!skuCode) {
+        throw new Error(`Item #${idx + 1} (${name}): Kode SKU wajib diisi untuk sparepart baru.`);
+      }
+      const newId = 'INV-' + Date.now().toString(36).toUpperCase() + '-' + idx + Math.random().toString(36).substring(2, 5).toUpperCase();
+      const newInv: InventoryItem = {
+        id: newId,
+        skuCode,
+        name,
+        category,
+        type: 'sparepart',
+        unit,
+        stock: qty,
+        minStock: rawItem.minStock != null && Number.isFinite(Number(rawItem.minStock)) && Number(rawItem.minStock) >= 0
+          ? Number(rawItem.minStock)
+          : defaultMinStock,
+        buyPrice,
+        sellPrice,
+        durationMinutes: 0,
+        warrantyDays: rawItem.warrantyDays != null && Number.isFinite(Number(rawItem.warrantyDays)) && Number(rawItem.warrantyDays) >= 0
+          ? Number(rawItem.warrantyDays)
+          : 30,
+        notes: rawItem.notes?.trim() || '',
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+      const row = mapInventoryToRow(newInv);
+      const { data: savedRow, error: insError } = await supabase
+        .from('inventory')
+        .insert([{ ...row, created_at: now }])
+        .select('*')
+        .single();
+      if (insError || !savedRow) {
+        throw new Error(`Gagal menambahkan sparepart baru "${name}": ${insError?.message || 'Tidak terkonfirmasi.'}`);
+      }
+      const savedInv = mapInventoryFromRow(savedRow);
+      workingCatalog.unshift(savedInv);
+      createdCount++;
+
+      updatedItems.push({
+        ...rawItem,
+        inventoryId: savedInv.id,
+        skuCode,
+        name,
+        category,
+        unit,
+        qty,
+        buyPrice,
+        sellPrice,
+        minStock: newInv.minStock,
+        warrantyDays: newInv.warrantyDays,
+        notes: newInv.notes || '',
+        totalPrice: qty * buyPrice,
+        syncedQty: qty,
+      });
+    }
+  }
+
+  saveLocalInventory(workingCatalog);
+  notifyStockChange();
+
+  return {
+    items: updatedItems,
+    createdCount,
+    updatedCount,
+    unchangedCount,
+    stockSyncedAt: now,
+  };
+}
+
 export async function addPurchaseOrder(po: Omit<PurchaseOrder, 'id' | 'createdAt'>): Promise<string> {
   const tempId = 'PO-' + Math.random().toString(36).substring(2, 9).toUpperCase();
   const now = new Date().toISOString();
   const newPO: PurchaseOrder = { ...po, id: tempId, createdAt: now };
+  const row = mapPOToRow(newPO);
+  const { data, error } = await supabase
+    .from('purchase_orders')
+    .insert([{ ...row, created_at: now }])
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    throw new Error('PO gagal disimpan ke database: ' + (error?.message || 'Tidak terkonfirmasi.'));
+  }
+
+  const saved = mapPOFromRow(data);
   const list = getLocalPO();
-  list.unshift(newPO);
-  saveLocalPO(list);
-
-  try {
-    const row = mapPOToRow(newPO);
-    const { data, error } = await supabase
-      .from('purchase_orders')
-      .insert([{ ...row, created_at: now }])
-      .select()
-      .single();
-
-    if (error) throw error;
-    if (data?.id) {
-      saveLocalPO(list.map(p => p.id === tempId ? { ...p, id: data.id } : p));
-      return data.id;
-    }
-  } catch {}
-  return tempId;
+  saveLocalPO([saved, ...list.filter(p => p.id !== saved.id)]);
+  return saved.id;
 }
 
 export async function updatePurchaseOrder(id: string, updates: Partial<PurchaseOrder>): Promise<void> {
   const list = getLocalPO();
-  const existing = list.find(p => p.id === id) || {} as PurchaseOrder;
-  const merged = { ...existing, ...updates, updatedAt: new Date().toISOString() };
-  saveLocalPO(list.map(p => p.id === id ? merged : p));
-
-  try {
-    const row = mapPOToRow(merged);
-    await supabase.from('purchase_orders').update(row).eq('id', id);
-  } catch (e) {
-    console.warn('updatePO:', e);
+  let existing = list.find(p => p.id === id);
+  if (!existing) {
+    const { data: fetched } = await supabase.from('purchase_orders').select('*').eq('id', id).single();
+    if (fetched) existing = mapPOFromRow(fetched);
   }
+  const merged: PurchaseOrder = {
+    ...(existing || {} as PurchaseOrder),
+    ...updates,
+    id,
+    updatedAt: new Date().toISOString(),
+  };
+  const row = mapPOToRow(merged);
+  const { data, error } = await supabase
+    .from('purchase_orders')
+    .update(row)
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    throw new Error('Perubahan PO gagal disimpan ke database: ' + (error?.message || 'Tidak terkonfirmasi.'));
+  }
+
+  const saved = mapPOFromRow(data);
+  const currentList = getLocalPO();
+  saveLocalPO(currentList.some(p => p.id === id)
+    ? currentList.map(p => p.id === id ? saved : p)
+    : [saved, ...currentList]);
 }
 
 export async function deletePurchaseOrder(id: string): Promise<void> {
