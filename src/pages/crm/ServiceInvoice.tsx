@@ -58,7 +58,7 @@ export function NotaCorporatePrint({spkData:d}:{spkData:Invoice}) {
       .dk-classic *{box-sizing:border-box;margin:0;padding:0}
       .dk-classic .mast,.dk-classic .sum,.dk-classic h3,.dk-classic .band{display:flex;align-items:center;justify-content:space-between;gap:8px}
       .dk-classic .mast{border-bottom:3px solid #0f172a;padding-bottom:12px;gap:14px}
-      .dk-classic .mast img{width:28%;height:auto}
+      .dk-classic .mast img{width:24%;height:66px;object-fit:contain;object-position:left center;flex:0 0 24%}
       .dk-classic .company{font-size:21px;line-height:1.05;font-weight:900;letter-spacing:-.6px}
       .dk-classic .tagline{font-size:9px;color:#dc2626;letter-spacing:.7px;font-weight:bold;margin:4px 0}
       .dk-classic .muted{font-size:10px;color:#475569}

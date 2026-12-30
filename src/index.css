@@ -6,6 +6,8 @@
   }
 }
 
+.spk-mobile-field-label { display: none; }
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -244,6 +246,61 @@
   .spk-form .flex:has(> button):not(.flex-col,.overflow-x-auto,.absolute,.sticky) { flex-wrap: wrap; }
   .spk-form :is(input,textarea,select) { min-width: 0; }
   .spk-form .flex > .flex-1 { min-width: 0; }
+  .spk-form .spk-part-columns { display: none; }
+  .spk-form .spk-part-row {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    align-items: end;
+    gap: 8px;
+    padding: 12px;
+  }
+  .spk-form .spk-part-row > .spk-part-name { grid-column: 1/-1; min-width: 0; }
+  .spk-form .spk-part-row > .spk-part-field { min-width: 0; display: block; }
+  .spk-form .spk-part-row > .spk-part-delete {
+    grid-column: 1/-1;
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #fee2e2;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .spk-form .spk-mobile-field-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .spk-form .spk-part-row input,
+  .spk-form .spk-part-row select,
+  .spk-form .spk-jasa-row input { width: 100%; min-width: 0; }
+  .spk-form .spk-part-name > input { min-height: 44px; }
+  .spk-form .spk-jasa-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 44px;
+    align-items: end;
+    gap: 8px;
+    padding: 12px;
+  }
+  .spk-form .spk-jasa-icon { display: none; }
+  .spk-form .spk-jasa-row > .spk-jasa-name { grid-column: 1/-1; min-width: 0; width: 100%; }
+  .spk-form .spk-jasa-row > .spk-jasa-price { grid-column: 1; width: 100%; min-width: 0; }
+  .spk-form .spk-jasa-row > .spk-jasa-delete {
+    grid-column: 2;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #fee2e2;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .spk-form .spk-jasa-name > input,
+  .spk-form .spk-jasa-price > input { min-height: 44px; }
+  .spk-form .spk-part-row input::placeholder,
+  .spk-form .spk-jasa-row input::placeholder { color: #64748b; opacity: 1; }
+  .spk-form :is(h2,h3,h4) { line-height: 1.35; overflow-wrap: anywhere; }
+  .spk-form .spk-steps > button { min-height: 44px; white-space: normal; }
 
   /* Service order filters and cards */
   .service-orders { padding: 14px var(--gutter); }

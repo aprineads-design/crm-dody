@@ -1338,7 +1338,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                     </div>
                   ) : (
                     <>
-                      <div className="px-5 py-2 bg-slate-50 border-b border-slate-100 grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 ">
+                      <div className="spk-part-columns px-5 py-2 bg-slate-50 border-b border-slate-100 grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 ">
                         <div className="col-span-5">Nama Part / Kode Barang (Cari Produk)</div>
                         <div className="col-span-2 text-center">Qty</div>
                         <div className="col-span-2">Satuan</div>
@@ -1358,8 +1358,9 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                             : [];
 
                           return (
-                            <div key={p.id} className="px-5 py-3 grid grid-cols-12 gap-2 items-center relative">
-                              <div className="col-span-5 relative">
+                            <div key={p.id} className="spk-part-row px-5 py-3 grid grid-cols-12 gap-2 items-center relative">
+                              <div className="spk-part-name col-span-5 relative">
+                                <label className="spk-mobile-field-label">Nama sparepart / kode SKU</label>
                                 <input
                                   value={p.nama}
                                   onFocus={() => setActivePartSearchId(p.id)}
@@ -1367,7 +1368,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                                     updPart(p.id, { nama: e.target.value, inventoryId: undefined });
                                     setActivePartSearchId(p.id);
                                   }}
-                                  placeholder="Ketik nama sparepart / kode SKU..."
+                                  placeholder="Cari nama part / kode SKU"
                                   className="w-full px-3 py-2 rounded border border-slate-200 text-xs focus:outline-none focus:border-blue-400 font-semibold"
                                 />
 
@@ -1421,40 +1422,49 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                                 )}
                               </div>
 
-                              <input
-                                type="number"
-                                value={p.qty || ''}
-                                aria-invalid={!!error}
-                                onFocus={()=>setActivePartSearchId(null)}
-                                min={1}
-                                onChange={e => updPart(p.id, { qty: Number(e.target.value) })}
-                                className="col-span-2 px-2 py-2 rounded border border-slate-200 text-xs text-center focus:outline-none focus:border-blue-400 font-bold aria-invalid:border-red-500 aria-invalid:bg-red-50"
-                              />
+                              <label className="spk-part-field spk-part-qty col-span-2">
+                                <span className="spk-mobile-field-label">Qty</span>
+                                <input
+                                  type="number"
+                                  value={p.qty || ''}
+                                  aria-invalid={!!error}
+                                  onFocus={()=>setActivePartSearchId(null)}
+                                  min={1}
+                                  onChange={e => updPart(p.id, { qty: Number(e.target.value) })}
+                                  className="w-full px-2 py-2 rounded border border-slate-200 text-xs text-center focus:outline-none focus:border-blue-400 font-bold aria-invalid:border-red-500 aria-invalid:bg-red-50"
+                                />
+                              </label>
 
-                              <select
-                                disabled={!!p.inventoryId}
-                                value={partUnit(p.satuan)}
-                                onChange={e => updPart(p.id, { satuan: e.target.value })}
-                                className="col-span-2 px-2 py-2 rounded border border-slate-200 text-xs focus:outline-none focus:border-blue-400 bg-white font-medium"
-                              >
-                                {partUnitOptions(p.satuan).map(s => (
-                                  <option key={s} value={s}>{s}</option>
-                                ))}
-                              </select>
+                              <label className="spk-part-field spk-part-unit col-span-2">
+                                <span className="spk-mobile-field-label">Satuan</span>
+                                <select
+                                  disabled={!!p.inventoryId}
+                                  value={partUnit(p.satuan)}
+                                  onChange={e => updPart(p.id, { satuan: e.target.value })}
+                                  className="w-full px-2 py-2 rounded border border-slate-200 text-xs focus:outline-none focus:border-blue-400 bg-white font-medium"
+                                >
+                                  {partUnitOptions(p.satuan).map(s => (
+                                    <option key={s} value={s}>{s}</option>
+                                  ))}
+                                </select>
+                              </label>
 
-                              <input
-                                type="number"
-                                value={p.hargaSatuan || ''}
-                                min={0}
-                                onChange={e => updPart(p.id, { hargaSatuan: Number(e.target.value) })}
-                                placeholder="0"
-                                className="col-span-2 px-3 py-2 rounded border border-slate-200 text-xs text-right focus:outline-none focus:border-blue-400 font-mono font-bold"
-                              />
+                              <label className="spk-part-field spk-part-price col-span-2">
+                                <span className="spk-mobile-field-label">Harga jual (Rp)</span>
+                                <input
+                                  type="number"
+                                  value={p.hargaSatuan || ''}
+                                  min={0}
+                                  onChange={e => updPart(p.id, { hargaSatuan: Number(e.target.value) })}
+                                  placeholder="0"
+                                  className="w-full px-3 py-2 rounded border border-slate-200 text-xs text-right focus:outline-none focus:border-blue-400 font-mono font-bold"
+                                />
+                              </label>
 
                               <button
                                 type="button"
                                 onClick={() => delPart(p.id)}
-                                className="col-span-1 flex justify-center text-slate-300 hover:text-blue-500 transition-colors"
+                                className="spk-part-delete col-span-1 flex justify-center text-slate-300 hover:text-blue-500 transition-colors"
                               >
                                 <Trash2 size={14} />
                               </button>
@@ -1525,9 +1535,10 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                         : [];
 
                       return (
-                        <div key={j.id} className="px-5 py-3 flex items-start gap-3 relative">
-                          <Wrench size={13} className="text-slate-500 flex-shrink-0 mt-2.5" />
-                          <div className="flex-1 relative">
+                        <div key={j.id} className="spk-jasa-row px-5 py-3 flex items-start gap-3 relative">
+                          <Wrench size={13} className="spk-jasa-icon text-slate-500 flex-shrink-0 mt-2.5" />
+                          <div className="spk-jasa-name flex-1 relative">
+                            <label className="spk-mobile-field-label">Nama pekerjaan / jasa</label>
                             <input
                               value={j.nama}
                               onFocus={() => setActiveJasaSearchId(j.id)}
@@ -1535,7 +1546,7 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                                 updJasa(j.id, { nama: e.target.value });
                                 setActiveJasaSearchId(j.id);
                               }}
-                              placeholder="Ketik jenis pekerjaan servis / pilih jasa..."
+                              placeholder="Cari jenis pekerjaan / pilih jasa"
                               className="w-full px-3 py-2 rounded border border-slate-200 text-xs focus:outline-none focus:border-blue-400 font-semibold"
                             />
 
@@ -1608,19 +1619,22 @@ export function CRMSPKCreate({ orders = [], customers = [], employees = [], inve
                             )}
                           </div>
 
-                          <input
-                            type="number"
-                            value={j.harga || ''}
-                            min={0}
-                            onChange={e => updJasa(j.id, { harga: Number(e.target.value) })}
-                            placeholder="Biaya (Rp)"
-                            className="w-40 px-3 py-2 rounded border border-slate-200 text-xs text-right focus:outline-none focus:border-blue-400 font-mono font-bold"
-                          />
+                          <label className="spk-jasa-price w-40">
+                            <span className="spk-mobile-field-label">Biaya jasa (Rp)</span>
+                            <input
+                              type="number"
+                              value={j.harga || ''}
+                              min={0}
+                              onChange={e => updJasa(j.id, { harga: Number(e.target.value) })}
+                              placeholder="0"
+                              className="w-full px-3 py-2 rounded border border-slate-200 text-xs text-right focus:outline-none focus:border-blue-400 font-mono font-bold"
+                            />
+                          </label>
 
                           <button
                             type="button"
                             onClick={() => delJasa(j.id)}
-                            className="text-slate-300 hover:text-blue-500 transition-colors flex-shrink-0"
+                            className="spk-jasa-delete text-slate-300 hover:text-blue-500 transition-colors flex-shrink-0"
                           >
                             <Trash2 size={14} />
                           </button>

@@ -1449,7 +1449,8 @@ export function subscribeToJournalEntries(callback: (entries: JournalEntryModel[
       const mapped = (data ?? []).map(mapJournalFromRow);
       saveLocalJournalEntries(mapped);
       callback(mapped);
-    } catch {
+    } catch (err) {
+      console.warn('[Supabase] Journal fetch fallback to local:', err);
       callback(getLocalJournalEntries());
     }
   };
@@ -1468,48 +1469,74 @@ export async function addJournalEntry(entry: Omit<JournalEntryModel, 'id'> & { i
   const newEntry: JournalEntryModel = {
     ...clean,
     id: entryId,
+    isManual: clean.isManual ?? true,
+    isHPP: clean.isHPP ?? false,
+    kategoriJurnal: clean.kategoriJurnal || 'toko',
     createdAt: now,
   } as JournalEntryModel;
 
-  const list = getLocalJournalEntries();
-  const updated = [newEntry, ...list.filter(e => e.id !== entryId)];
-  saveLocalJournalEntries(updated);
+  const row = mapJournalToRow(newEntry);
+  const { data, error } = await supabase
+    .from('journal_entries')
+    .insert([{ ...row, created_at: now }])
+    .select('*')
+    .single();
 
-  try {
-    const row = mapJournalToRow(newEntry);
-    await supabase.from('journal_entries').insert([{ ...row, created_at: now }]);
-    return entryId;
-  } catch (e) {
-    console.warn('addJournalEntry cloud failed, saved local:', e);
-    return entryId;
+  if (error || !data) {
+    console.error('[Supabase] addJournalEntry failed:', error);
+    throw error || new Error('Pengeluaran belum tersimpan di Supabase.');
   }
+
+  const saved = mapJournalFromRow(data);
+  const list = getLocalJournalEntries();
+  saveLocalJournalEntries([saved, ...list.filter(e => e.id !== saved.id)]);
+  return saved.id;
 }
 
 export async function updateJournalEntry(id: string, updates: Partial<JournalEntryModel>): Promise<void> {
   const list = getLocalJournalEntries();
   const existing = list.find(e => e.id === id) || {} as JournalEntryModel;
-  const merged = { ...existing, ...updates, updatedAt: new Date().toISOString() };
-  const updated = list.map(e => e.id === id ? merged : e);
-  saveLocalJournalEntries(updated);
+  const merged: JournalEntryModel = {
+    ...existing,
+    ...sanitizeData(updates),
+    id,
+    updatedAt: new Date().toISOString(),
+  } as JournalEntryModel;
 
-  try {
-    const row = mapJournalToRow(merged);
-    await supabase.from('journal_entries').update(row).eq('id', id);
-  } catch (e) {
-    console.warn('updateJournalEntry cloud failed, saved local:', e);
+  const row = mapJournalToRow(merged);
+  const { data, error } = await supabase
+    .from('journal_entries')
+    .update(row)
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    console.error('[Supabase] updateJournalEntry failed:', error);
+    throw error || new Error('Perubahan pengeluaran belum tersimpan di Supabase.');
   }
+
+  const saved = mapJournalFromRow(data);
+  saveLocalJournalEntries(list.some(e => e.id === id)
+    ? list.map(e => e.id === id ? saved : e)
+    : [saved, ...list]);
 }
 
 export async function deleteJournalEntry(id: string): Promise<void> {
-  const list = getLocalJournalEntries();
-  const updated = list.filter(e => e.id !== id);
-  saveLocalJournalEntries(updated);
+  const { data, error } = await supabase
+    .from('journal_entries')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .single();
 
-  try {
-    await supabase.from('journal_entries').delete().eq('id', id);
-  } catch (e) {
-    console.warn('deleteJournalEntry cloud failed, saved local:', e);
+  if (error || data?.id !== id) {
+    console.error('[Supabase] deleteJournalEntry failed:', error);
+    throw error || new Error('Pengeluaran belum terhapus di Supabase.');
   }
+
+  const list = getLocalJournalEntries();
+  saveLocalJournalEntries(list.filter(e => e.id !== id));
 }
 export function bookingPhone(value = '') {
   return value.replace(/\D/g, '').replace(/^62/, '0');
