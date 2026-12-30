@@ -186,9 +186,11 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
 
   function bookingActions(o: CRMOrder, inDialog = false) {
     const linked = o.customerId && byId.has(o.customerId);
-    const btn = 'rounded px-3 py-2 text-[11px] font-bold transition-colors disabled:opacity-50';
+    const btn = 'rounded px-3 py-2 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors disabled:opacity-50';
     return (
-      <div className="booking-actions flex items-center flex-wrap justify-end gap-1.5">
+      <div className={inDialog
+        ? 'booking-actions flex items-center flex-wrap justify-end gap-1.5'
+        : 'booking-row-actions flex items-center flex-nowrap justify-end gap-1.5'}>
         {!inDialog && <button className={btn + ' bg-white border border-slate-200 hover:bg-slate-100'} onClick={() => setDetailId(o.id)}>Detail</button>}
         {!inDialog && ['pending', 'process', 'completed'].includes(o.status) && (
           <button type="button" disabled={!!saving} onClick={() => removeBooking(o)}
@@ -198,7 +200,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
             {deleting === o.id ? 'Menghapus…' : 'Hapus'}
           </button>
         )}
-        {o.status === 'pending' && !linked && ('ambiguous' in o || o.customerId) && <span>Periksa data pelanggan</span>}
+        {o.status === 'pending' && !linked && ('ambiguous' in o || o.customerId) && <span className="whitespace-nowrap text-[11px] text-amber-700 font-semibold">Periksa data pelanggan</span>}
         {o.status === 'pending' && !o.customerId && !('ambiguous' in o) && (
           <button disabled={!!saving} onClick={() => addToCustomers(o)} className={btn + ' bg-blue-600 hover:bg-blue-700 text-white'}>
             {saving === o.id && !deleting ? 'Menyimpan...' : '+ Tambah ke Pelanggan'}
@@ -208,7 +210,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
           <button className={btn + ' bg-blue-600 hover:bg-blue-700 text-white'} disabled={!!saving} onClick={() => openSPK(o)}>Buka SPK</button>
         )}
         {(o.status === 'process' || o.status === 'completed') && (
-          <button className={btn + ' text-blue-700 bg-blue-50'} onClick={() => onBuatSPK?.(o)}>Buka SPK</button>
+          <button className={btn + ' text-blue-700 bg-blue-50 border border-blue-200'} onClick={() => onBuatSPK?.(o)}>Buka SPK</button>
         )}
       </div>
     );
@@ -639,8 +641,8 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
         </div>
 
         {/* Full Table */}
-        <div className="overflow-x-auto">
-          <table className="mobile-records booking-list min-w-full text-xs text-left">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+          <table className="crm-records booking-list min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="px-4 py-3 whitespace-nowrap">ID</th>
@@ -652,7 +654,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
                 <th className="px-3 py-3 whitespace-nowrap">SUMBER</th>
                 <th className="px-3 py-3 whitespace-nowrap">RENCANA DATANG</th>
                 <th className="px-3 py-3 whitespace-nowrap">TANGGAL</th>
-                <th className="px-3 py-3">KUNJUNGAN</th>
+                <th className="px-3 py-3 whitespace-nowrap">KUNJUNGAN</th>
                 <th className="px-3 py-3 text-right pr-4 whitespace-nowrap">AKSI</th>
               </tr>
             </thead>
@@ -660,7 +662,7 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
               {filteredTableOrders.length === 0 ? (
                 <tr>
                   <td colSpan={11} className="text-center py-12 text-slate-500 italic">
-                    Tidak ditemukan data reservasi.
+                    <div>Tidak ditemukan data reservasi.</div>
                   </td>
                 </tr>
               ) : (
@@ -695,11 +697,9 @@ export function CRMBookingArea({ orders: sourceOrders, customers, onNavigate, on
                     <td className="px-3 py-3 whitespace-nowrap text-slate-600">
                       {o.serviceDate || o.createdAt?.split('T')[0]}
                     </td>
-                    <td className="px-3 py-3">{visitControl(o)}</td>
-                    <td className="px-3 py-3 text-right pr-4 whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {bookingActions(o)}
-                      </div>
+                    <td className="px-3 py-3 whitespace-nowrap">{visitControl(o)}</td>
+                    <td data-field="Aksi" className="px-3 py-3 text-right pr-4 whitespace-nowrap">
+                      {bookingActions(o)}
                     </td>
                   </tr>
                 ))

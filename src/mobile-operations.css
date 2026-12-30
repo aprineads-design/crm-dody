@@ -133,13 +133,34 @@
   .crm-records td[data-field="Aksi"] { padding: 4px; }
   .crm-records td[data-field="Aksi"] > div { flex-wrap: nowrap; }
   .crm-records td[data-field="Aksi"] :is(button,a) {
-    display: inline-flex; justify-content: center; align-items: center; min-width: var(--touch);
-    min-height: var(--touch); height: auto; padding: 6px; border-radius: 8px;
+    display: inline-flex; justify-content: center; align-items: center; min-width: var(--touch, 40px);
+    min-height: var(--touch, 40px); height: auto; padding: 6px; border-radius: 8px;
     color: #1d4ed8; background: #eff6ff;
   }
   .crm-records td[data-field="Aksi"] :is([title^="Hapus"],[aria-label^="Hapus"]) { background: #fff1f2; color: #be123c; }
   .crm-records td[data-field="Aksi"] a[href*="wa.me"] { color: #047857; background: #ecfdf5; }
   .crm-records td[data-field="Aksi"] svg { width: 16px; height: 16px; }
+  /* Booking & SPK tables stay wide and horizontally scrollable like Database Pelanggan. */
+  .crm-shell main .crm-records:is(.booking-list,.order-list) { min-width: max-content; overflow-wrap: normal; }
+  .crm-shell main .crm-records:is(.booking-list,.order-list) select {
+    width: auto; min-width: max-content; min-height: 36px; padding-inline: 10px;
+  }
+  .crm-shell main .crm-records:is(.booking-list,.order-list) td[data-field="Aksi"] :is(button,a) {
+    width: auto; flex: none; min-width: 38px; min-height: 38px; padding: 6px 10px;
+    white-space: nowrap; color: #334155; background: #fff;
+  }
+  .crm-shell main .crm-records:is(.booking-list,.order-list) td[data-field="Aksi"] :is(button.bg-blue-600,a.bg-blue-600) {
+    background: #2563eb; color: #fff;
+  }
+  .crm-shell main .crm-records:is(.booking-list,.order-list) td[data-field="Aksi"] :is(button.bg-blue-50,a.bg-blue-50) {
+    background: #eff6ff; color: #1d4ed8;
+  }
+  .crm-shell main .crm-records:is(.booking-list,.order-list) td[data-field="Aksi"] a.bg-emerald-50 {
+    background: #ecfdf5; color: #059669;
+  }
+  .crm-shell main .crm-records:is(.booking-list,.order-list) td[data-field="Aksi"] :is([aria-label^="Hapus"],[title^="Hapus"]) {
+    background: #fef2f2; color: #dc2626;
+  }
   /* Pin the action column only where it contains at most two compact buttons. */
   main:is([data-page=crm-inventory],[data-page=crm-employees],[data-page=crm-purchasing])
     .crm-records :is(th:last-child,td[data-field="Aksi"]) {

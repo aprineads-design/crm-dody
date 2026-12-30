@@ -539,8 +539,8 @@ export function CRMServiceOrder({
 
       {/* ─── Main Complete SPK Table (With SA, Total Biaya, Tipe Baru/Lama & Edit Aksi) ─── */}
       <div className="bg-white rounded border border-slate-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="order-list min-w-full text-xs text-left">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel data, geser ke samping">
+          <table className="crm-records has-select order-list min-w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="pl-4 pr-2 py-4 w-8 whitespace-nowrap">
@@ -588,6 +588,7 @@ export function CRMServiceOrder({
                         <input
                           type="checkbox"
                           checked={isSelected}
+                          aria-label={`Pilih SPK ${o.spkNumber || o.id}`}
                           onChange={() => toggleSelect(o.id)}
                           className="w-3.5 h-3.5 rounded accent-blue-600"
                         />
@@ -696,8 +697,8 @@ export function CRMServiceOrder({
                       </td>
 
                       {/* Actions (Edit SPK, Detail, WA, Hapus) */}
-                      <td className="px-4 py-4 text-right whitespace-nowrap">
-                        <div className="order-actions flex items-center justify-end gap-1.5">
+                      <td data-field="Aksi" className="px-4 py-4 text-right whitespace-nowrap">
+                        <div className="order-actions flex items-center flex-nowrap justify-end gap-1.5">
                           
                           {/* ✏️ EDIT SPK BUTTON (Opens SPK Wizard with existing data) */}
                           <button
@@ -705,7 +706,7 @@ export function CRMServiceOrder({
                               e.stopPropagation();
                               handleEditClick(o);
                             }}
-                            className="flex items-center gap-1 px-2.5 py-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold transition-all"
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold whitespace-nowrap shrink-0 transition-all"
                             title="Edit Jasa, Sparepart, SA Check & Detail SPK"
                           >
                             <Edit size={12} />
@@ -719,9 +720,10 @@ export function CRMServiceOrder({
                               setDetailOrder(o);
                             }}
                             title="Lihat detail SPK"
-                            className="inline-flex items-center gap-1 text-xs font-semibold p-1.5 rounded border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors"
+                            aria-label={`Lihat detail SPK ${o.spkNumber || o.id}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold p-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 whitespace-nowrap shrink-0 transition-colors"
                           >
-                            <Eye size={13} /> Detail
+                            <Eye size={13} />
                           </button>
 
                           {/* 📲 Kirim Link Buku Servis Digital */}
@@ -732,10 +734,11 @@ export function CRMServiceOrder({
                               )}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+                              className="p-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 shrink-0 transition-colors"
                               title="Kirim Link Buku Servis Digital via WhatsApp"
+                              aria-label={`Kirim buku servis ${o.customerName}`}
                             >
-                              <Share2 size={13} /><span className="sm:hidden">Buku servis</span>
+                              <Share2 size={13} />
                             </a>
                           )}
 
@@ -745,10 +748,11 @@ export function CRMServiceOrder({
                               href={`https://wa.me/${o.phone.replace(/[^0-9]/g, '').replace(/^0/, '62')}?text=Halo%20${encodeURIComponent(o.customerName)}%2C%20kami%20dari%20Dody%20Kemrenyes%20mengenai%20SPK%20${encodeURIComponent(o.spkNumber || o.id)}%20kendaraan%20${encodeURIComponent(o.licensePlate || "")}.`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                              className="p-1.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 shrink-0 transition-colors"
                               title="Chat WhatsApp Customer"
+                              aria-label={`Chat WhatsApp ${o.customerName}`}
                             >
-                              <MessageSquare size={13} /><span className="sm:hidden">WhatsApp</span>
+                              <MessageSquare size={13} />
                             </a>
                           )}
 
@@ -759,9 +763,10 @@ export function CRMServiceOrder({
                               handleDeleteOrder(o);
                             }}
                             title="Hapus Data SPK Ini"
-                            className="p-1.5 rounded border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors"
+                            aria-label={`Hapus SPK ${o.spkNumber || o.id}`}
+                            className="p-1.5 rounded border border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white shrink-0 transition-colors"
                           >
-                            <Trash2 size={13} /><span className="sm:hidden">Hapus SPK</span>
+                            <Trash2 size={13} />
                           </button>
                         </div>
                       </td>
